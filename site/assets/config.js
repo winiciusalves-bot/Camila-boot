@@ -5,9 +5,18 @@ window.SITE_CONFIG = {
   whatsappProvisorio: false,
   nomeEmpresa: 'Origem Consultoria Ambiental',
   email: 'origemconsultoriaambiental@gmail.com',
-  // Registro no CREA-RJ e responsável técnico (aparecem no rodapé). PREENCHER.
-  creaRegistro: '',
+
+  // Dados que aparecem no rodapé de todas as páginas. Campo vazio não aparece (nada de "a informar").
+  // PREENCHER assim que tiver: dão credibilidade ao site e ao perfil no Google.
+  cnpj: '',              // CNPJ da Origem, ex.: '00.000.000/0001-00'
+  creaEmpresa: '',       // registro da EMPRESA no CREA-RJ
+  creaResponsavel: '',   // registro PROFISSIONAL da responsável técnica no CREA-RJ
+  creaRegistro: '',      // (nome antigo de creaEmpresa; continua valendo)
   responsavelTecnico: 'Camila Costa da Silva, Engenheira Ambiental e Sanitarista',
+
+  // Medição anônima de visitas e cliques (sem cookie, sem IP, sem nome). false desliga.
+  // Só passa a contar depois de rodar supabase/11_funil_e_medicao.sql.
+  medicao: true,
 
   // Área restrita (Supabase). Preencha com os dados do SEU projeto Supabase:
   // Project Settings > API > Project URL e "anon public key".

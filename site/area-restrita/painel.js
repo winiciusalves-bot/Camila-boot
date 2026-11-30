@@ -21,6 +21,7 @@
   function telefones(t) { return String(t || '').split('/').map(function (x) { return x.replace(/\D/g, ''); }).filter(Boolean); }
   function fmtTel(n) { return n.length === 11 ? '(' + n.slice(0, 2) + ') ' + n.slice(2, 7) + '-' + n.slice(7) : n.length === 10 ? '(' + n.slice(0, 2) + ') ' + n.slice(2, 6) + '-' + n.slice(6) : n; }
   function celular(n) { return n.length === 11 && n[2] === '9'; }
+  ABAS.push('funil');   // aba Funil de vendas (funil.js, 30/11/2026)
 
   // ---------- Inicialização ----------
   function mostrar(id) { ['tela-login', 'tela-sem-config', 'tela-painel'].forEach(function (t) { $(t).hidden = t !== id; }); }
@@ -565,44 +566,60 @@
   $('gaveta-x').addEventListener('click', fechar); $('gaveta-fundo').addEventListener('click', fechar);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
 
-  // Mensagens de prospecção: tom institucional e comercial (a empresa falando com a empresa).
+  // Mensagens de prospecção (revisadas em 30/11/2026): tom institucional e comercial (a empresa falando com a empresa).
+  // Abrem com a apresentação e a oferta de avaliação inicial, citam o ato público com a fonte (transparência ao titular,
+  // LGPD art. 10, § 2º), trazem o link da página do tema (marcado para a contagem anônima do site) e a opção SAIR.
   // Sem promessa de resultado e sem linguagem jurídica (consultoria registrada no CREA, não advocacia).
+  var ADVERSO = /AUTO|EMBARGO|NOTIFICACAO|SUSPENSAO|DEMOLICAO|APREENSAO|PENALIDADE/;
+  // Bases como a do IBAMA gravam o município sem acento ("SAO GONCALO"): recoloca os acentos dos nomes do RJ.
+  var ACENTO = { sao: 'São', joao: 'João', jose: 'José', goncalo: 'Gonçalo', niteroi: 'Niterói', petropolis: 'Petrópolis', itaborai: 'Itaboraí', marica: 'Maricá', mage: 'Magé', iguacu: 'Iguaçu',
+    teresopolis: 'Teresópolis', macae: 'Macaé', itaguai: 'Itaguaí', seropedica: 'Seropédica', nilopolis: 'Nilópolis', buzios: 'Búzios', armacao: 'Armação', pirai: 'Piraí', valenca: 'Valença',
+    paraiba: 'Paraíba', tres: 'Três', fidelis: 'Fidélis', antonio: 'Antônio', padua: 'Pádua', tangua: 'Tanguá', conceicao: 'Conceição', quissama: 'Quissamã', porciuncula: 'Porciúncula',
+    muriae: 'Muriaé', aperibe: 'Aperibé', uba: 'Ubá', sebastiao: 'Sebastião' };
   function dadosMensagem(x) {
     var d = x.validos[0];
     var nome = String(x.e.razao_social || '').replace(/\s*\[CPF omitido\]/g, '').replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, '').replace(/\s{2,}/g, ' ').trim();
-    var mun = d && d.municipio ? String(d.municipio).toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }).replace(/ (De|Da|Do|Dos|Das|E) /g, function (m) { return m.toLowerCase(); }) : '';
+    var mun = d && d.municipio ? String(d.municipio).toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }).replace(/ (De|Da|Do|Dos|Das|E) /g, function (m) { return m.toLowerCase(); }).replace(/[A-Za-z]+/g, function (w) { return ACENTO[w.toLowerCase()] || w; }) : '';
+    var site = String(C.site || (/^https?:/.test(location.origin || '') && !/localhost|127\.0\.0\.1/.test(location.hostname) ? location.origin : 'https://ambientalcosta.netlify.app')).replace(/\/$/, '');
     return {
-      d: d, nome: nome, mun: mun,
+      d: d, nome: nome, mun: mun, site: site,
+      adverso: !!(d && ADVERSO.test(d.tipo_documento || '')),
+      pagina: d && ADVERSO.test(d.tipo_documento || '') ? 'auto-de-infracao-ambiental.html' : 'licenciamento-ambiental-rj.html',
       mes: d && /^\d{4}-\d{2}/.test(d.data_documento || '') ? ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+d.data_documento.slice(5, 7) - 1] + ' de ' + d.data_documento.slice(0, 4) : '',
       empresa: C.nomeEmpresa || 'Origem Consultoria Ambiental',
-      site: C.site || (location.hostname ? location.origin : 'https://ambientalcosta.netlify.app')
+      crea: C.creaEmpresa || C.creaRegistro || '', rt: C.responsavelTecnico || '', rtCrea: C.creaResponsavel || ''
     };
   }
-  function corpoMensagem(x) {
+  function linkTema(m, canal) { return m.site + '/' + m.pagina + '?utm_source=' + canal + '&utm_campaign=prospeccao'; }
+  function corpoMensagem(x, canal) {
     var m = dadosMensagem(x), d = m.d, p = [];
-    p.push('A ' + m.empresa + ' é uma empresa de engenharia e consultoria ambiental registrada no CREA-RJ, com atuação em todo o Estado do Rio de Janeiro.');
-    if (d) p.push('Em consulta a dados públicos ' + fonteCurta(d) + ', identificamos ' + (/^(notificação|penalidade|menção|licença|comunicação)/.test(tipoCurto(d.tipo_documento)) ? 'uma ' : 'um ') + tipoCurto(d.tipo_documento) + (d.numero ? ' nº ' + d.numero : '') + (m.mes ? ', de ' + m.mes : '') + ', em nome de sua empresa' + (m.mun ? ', no município de ' + m.mun : '') + '.');
-    p.push(d ? 'Prestamos assessoria técnica a empresas nessa situação, que compreende: análise técnica do caso e dos prazos administrativos; elaboração de laudos e pareceres técnicos; Projeto de Recuperação de Área Degradada (PRAD); e regularização e licenciamento ambiental.'
-      : 'Prestamos assessoria técnica ambiental a empresas, que compreende: diagnóstico da situação ambiental; regularização e licenciamento ambiental; elaboração de laudos e pareceres técnicos; e acompanhamento de exigências dos órgãos ambientais.');
-    p.push('Caso seja de interesse, teremos satisfação em agendar uma breve reunião de apresentação, sem compromisso, para avaliar a situação e indicar os caminhos técnicos possíveis.');
+    p.push('A ' + m.empresa + ' é uma empresa de engenharia e consultoria ambiental registrada no CREA-RJ' + (m.crea ? ' (registro nº ' + m.crea + ')' : '') +
+      ', com atuação em todo o Estado do Rio de Janeiro.' + (m.rt ? ' Responsável técnica: ' + m.rt + (m.rtCrea ? ', CREA-RJ nº ' + m.rtCrea : '') + '.' : ''));
+    if (d) p.push('Em consulta a dados públicos ' + fonteCurta(d) + ', identificamos ' + (/^(notificação|penalidade|menção|licença|comunicação)/.test(tipoCurto(d.tipo_documento)) ? 'uma ' : 'um ') + tipoCurto(d.tipo_documento) + (d.numero ? ' nº ' + d.numero : '') + (m.mes ? ', de ' + m.mes : '') + ', em nome de sua empresa' + (m.mun ? ', no município de ' + m.mun : '') + '.' +
+      (m.adverso ? ' Um registro como esse não equivale a condenação, e há prazos e caminhos técnicos para respondê-lo.' : ''));
+    p.push('Oferecemos uma avaliação inicial, sem compromisso: ' + (d ? 'a partir do número do documento' : 'a partir da atividade e do município') + ', indicamos os prazos aplicáveis, o caminho técnico e os documentos necessários, e apresentamos proposta com escopo, prazo e valor.');
+    if (canal === 'email') p.push(d && m.adverso ? 'Atuamos na análise técnica do caso, em laudos e pareceres técnicos, no Projeto de Recuperação de Área Degradada (PRAD) e na regularização e no licenciamento da atividade.'
+      : 'Atuamos em diagnóstico ambiental, licenciamento e renovação de licenças, regularização, cadastros no IBAMA e laudos técnicos.');   // no WhatsApp a mensagem fica curta: o link explica
+    p.push('Mais informações: ' + linkTema(m, canal));
     return p;
   }
   function mensagemPadrao(x) {   // WhatsApp
     var m = dadosMensagem(x);
-    return masc((m.nome ? ['À ' + m.nome, ''] : []).concat('Prezados(as) Senhores(as),', '', corpoMensagem(x).join('\n\n'), '',
-      'Atenciosamente,', m.empresa, m.site, '',
-      'Caso não deseje receber novos contatos, basta responder SAIR.').join('\n'));
+    return masc((m.nome ? ['À ' + m.nome, ''] : []).concat('Prezados(as) Senhores(as),', '', corpoMensagem(x, 'whatsapp').join('\n\n'), '',
+      'Caso seja de interesse, podemos conversar por aqui mesmo ou agendar uma breve reunião.', '',
+      'Atenciosamente,', m.empresa, '',
+      (m.d ? 'Dados públicos ' + fonteCurta(m.d) + ' e do cadastro do CNPJ.' : 'Contato obtido no cadastro público do CNPJ.') + ' Para não receber novos contatos, responda SAIR. Privacidade: ' + m.site + '/privacidade.html').join('\n'));
   }
   function assuntoEmail(x) {
     var d = x.validos[0];
-    return (C.nomeEmpresa || 'Origem Consultoria Ambiental') + ' | Assessoria técnica ambiental' + (d ? ' – ' + tipoCurto(d.tipo_documento).replace(/^./, function (c) { return c.toUpperCase(); }) + (d.numero ? ' nº ' + d.numero : '') : '');
+    return (C.nomeEmpresa || 'Origem Consultoria Ambiental') + ' | Avaliação técnica ambiental' + (d ? ' – ' + tipoCurto(d.tipo_documento).replace(/^./, function (c) { return c.toUpperCase(); }) + (d.numero ? ' nº ' + d.numero : '') : '');
   }
   function mensagemEmail(x) {
     var m = dadosMensagem(x);
-    return masc((m.nome ? ['À ' + m.nome, ''] : []).concat('Prezados(as) Senhores(as),', '', corpoMensagem(x).join('\n\n'), '',
-      'Permanecemos à disposição para quaisquer esclarecimentos.', '',
-      'Atenciosamente,', '', m.empresa, 'Engenharia e Consultoria Ambiental | CREA-RJ', m.site + (C.email ? ' | ' + C.email : ''), '',
-      'Os dados mencionados acima são públicos e foram obtidos ' + (m.d ? 'nas bases abertas ' + fonteCurta(m.d) : 'em bases abertas oficiais') + ' e no cadastro do CNPJ. Caso não deseje receber novos contatos, basta responder a este e-mail com a palavra SAIR.').join('\n'));
+    return masc((m.nome ? ['À ' + m.nome, ''] : []).concat('Prezados(as) Senhores(as),', '', corpoMensagem(x, 'email').join('\n\n'), '',
+      'Caso seja de interesse, basta responder a este e-mail para agendarmos uma breve conversa. Permanecemos à disposição para quaisquer esclarecimentos.', '',
+      'Atenciosamente,', '', m.empresa, 'Engenharia e Consultoria Ambiental | CREA-RJ' + (m.crea ? ' nº ' + m.crea : ''), m.site + (C.email ? ' | ' + C.email : ''), '',
+      'Os dados mencionados acima são públicos e foram obtidos ' + (m.d ? 'nas bases abertas ' + fonteCurta(m.d) : 'em bases abertas oficiais') + ' e no cadastro do CNPJ. Caso não deseje receber novos contatos, basta responder a este e-mail com a palavra SAIR. Política de privacidade: ' + m.site + '/privacidade.html').join('\n'));
   }
 
   function abrir(cnpj, alvo) {
@@ -701,6 +718,7 @@
       '<label class="campo"><span>Canal</span><select id="g-canal">' + opSel(CANAIS) + '</select></label></div>' +
       '<label class="campo"><span>Anotação</span><textarea id="g-nota" rows="2" placeholder="Ex.: falei com o setor ambiental, pediram proposta"></textarea></label>' +
       '<button class="btn btn-wa btn-sm" type="submit">Salvar registro</button> <small class="erro" id="g-erro" hidden></small></form>' +
+      (modo === 'supabase' && window.Funil ? '<p class="nota fn-ficha"><button type="button" class="btn btn-linha btn-sm" id="g-funil">Levar ao Funil de vendas</button> Quando a conversa avançar (diagnóstico, proposta, valor, fechamento), acompanhe pelo Funil.</p>' : '') +
       '<h3>Histórico</h3><p class="nota">Editar ou excluir um registro muda o status e os grupos de Aprovados (o status vale pelo registro mais recente).</p><ul class="hist ed-lista">' + hist + '</ul>';
     var corpo = alvo || $('gaveta-corpo');
     corpo.innerHTML = (alvo ? '<div class="selos-l">' + selos(e) + '</div>' : '') +
@@ -734,6 +752,10 @@
       });
     });
     if (alvo) return;
+    if ($('g-funil')) $('g-funil').addEventListener('click', function () {
+      fechar();
+      window.Funil.nova({ empresa: e.razao_social, cnpj: e.cnpj, municipio: e.municipio_sede || x.muns[0] || '', origem: 'radar', contato_tel: x.tels[0] ? fmtTel(x.tels[0]) : '' });
+    });
     $('g-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
       var reg = { cnpj: cnpj, status: $('g-st').value, canal: $('g-canal').value, nota: $('g-nota').value.trim() };
@@ -820,4 +842,7 @@
       D.contatos.push(r.data[0]); return true;
     });
   }
+
+  // Aba Funil (funil.js): usa os dados que o painel já carregou, sem nova consulta.
+  window.PainelDados = function () { return { lista: lista(), contatos: D.contatos, modo: modo, usuario: usuario, sb: modo === 'supabase' ? sb : null }; };
 })();
