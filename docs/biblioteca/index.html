@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Origem UI · Biblioteca de componentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   ORIGEM UI · biblioteca de componentes  v1.0 (01/12/2026)
+   Um arquivo só: tokens (cores, tipos, espaços) + componentes.
+   Toda classe começa com "o-" para não brigar com style.css/painel.css.
+   Como usar numa página:  <link rel="stylesheet" href="/assets/origem-ui.css">
+   Tema escuro: <html data-theme="dark">  (ou automático pelo sistema)
+   Vitrine com todos os componentes: /docs/biblioteca/index.html (repo)
+   ===================================================================== */
+
+/* ---------- 1. TOKENS ---------- */
+:root{
+  /* marca (manual Origem 07/11/2026) */
+  --o-verde-900:#14271e; --o-verde-800:#1F3B2E; --o-verde-700:#2B4D3C; --o-verde-600:#3d6650;
+  --o-salvia-500:#6B7F62; --o-salvia-200:#cdd6c6; --o-salvia-100:#e4e8e0;
+  --o-areia-300:#D9C9B1; --o-areia-100:#EDE5D8; --o-creme:#F5F0E8; --o-creme-claro:#faf7f2;
+  --o-terra-600:#7d6146; --o-terra-500:#9B7B5A; --o-terra-100:#efe5d9;
+  --o-grafite:#2E2E2E;
+
+  /* semânticas (claro) */
+  --o-bg:#f7f4ee; --o-surface:#ffffff; --o-surface-2:#faf7f2; --o-surface-3:#f1ece3;
+  --o-text:#22241f; --o-text-2:#5b5f57; --o-text-3:#868a80; --o-text-inv:#f5f0e8;
+  --o-border:#e5ddd0; --o-border-2:#d3c8b6; --o-focus:#9B7B5A;
+  --o-primary:#1F3B2E; --o-primary-hover:#2B4D3C; --o-primary-soft:#e4e8e0; --o-on-primary:#f5f0e8;
+  --o-accent:#9B7B5A; --o-accent-soft:#efe5d9;
+
+  /* status: fundo / texto / borda */
+  --o-ok-bg:#e3f1e6; --o-ok-tx:#1d5a32; --o-ok-bd:#b9dcc2; --o-ok:#2f7d48;
+  --o-warn-bg:#fbf0d9; --o-warn-tx:#7a4f05; --o-warn-bd:#ecd29a; --o-warn:#b7791f;
+  --o-err-bg:#fbe7e4; --o-err-tx:#8f1d14; --o-err-bd:#f1bdb5; --o-err:#b42318;
+  --o-info-bg:#e6eef6; --o-info-tx:#1f4a75; --o-info-bd:#bed2e6; --o-info:#2f6aa3;
+  --o-neutral-bg:#efece6; --o-neutral-tx:#55594f; --o-neutral-bd:#dcd6cb;
+
+  /* chance de licenciamento */
+  --o-alta:#1F3B2E; --o-alta-tx:#f5f0e8;
+  --o-media:#f3e3c0; --o-media-tx:#6b4705;
+  --o-baixa:#ebe7df; --o-baixa-tx:#5b5f57;
+
+  /* gráficos (ordem fixa; validados para daltonismo comum) */
+  --o-c1:#1F3B2E; --o-c2:#9B7B5A; --o-c3:#6B7F62; --o-c4:#2f6aa3; --o-c5:#c9a66b; --o-c6:#8a8f86;
+
+  /* tipografia */
+  --o-font-title:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --o-font-text:'Lato',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --o-font-mono:ui-monospace,'SFMono-Regular','Cascadia Mono',Consolas,monospace;
+  --o-fs-xs:.72rem; --o-fs-sm:.8125rem; --o-fs-md:.9rem; --o-fs-base:1rem; --o-fs-lg:1.125rem;
+  --o-fs-xl:1.375rem; --o-fs-2xl:1.75rem; --o-fs-3xl:2.25rem;
+
+  /* espaço (base 4) */
+  --o-s1:4px; --o-s2:8px; --o-s3:12px; --o-s4:16px; --o-s5:20px; --o-s6:24px; --o-s8:32px; --o-s10:40px; --o-s12:48px;
+
+  /* raio, sombra, movimento */
+  --o-r-sm:6px; --o-r-md:10px; --o-r-lg:14px; --o-r-xl:20px; --o-r-pill:999px;
+  --o-sh-1:0 1px 2px rgba(31,59,46,.06),0 1px 1px rgba(31,59,46,.04);
+  --o-sh-2:0 2px 4px rgba(31,59,46,.05),0 8px 20px rgba(31,59,46,.07);
+  --o-sh-3:0 12px 40px rgba(20,39,30,.18);
+  --o-ease:cubic-bezier(.2,.7,.2,1); --o-dur:.16s;
+}
+
+/* tema escuro (automático, salvo data-theme="light") */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --o-bg:#111813; --o-surface:#18211b; --o-surface-2:#1d2720; --o-surface-3:#243028;
+    --o-text:#ece6da; --o-text-2:#b3b0a6; --o-text-3:#868a80; --o-text-inv:#14271e;
+    --o-border:#2c3830; --o-border-2:#3b4a40; --o-focus:#c9a66b;
+    --o-primary:#8fb39c; --o-primary-hover:#a7c6b2; --o-primary-soft:#22332a; --o-on-primary:#0f1c15;
+    --o-accent:#c9a66b; --o-accent-soft:#33291c;
+    --o-ok-bg:#16301f; --o-ok-tx:#9fd6ae; --o-ok-bd:#24502f; --o-ok:#5fb37a;
+    --o-warn-bg:#33270f; --o-warn-tx:#f0cf86; --o-warn-bd:#5a4415; --o-warn:#e0a640;
+    --o-err-bg:#3a1714; --o-err-tx:#f4aca2; --o-err-bd:#5e2620; --o-err:#e5675a;
+    --o-info-bg:#14263a; --o-info-tx:#a9c9ec; --o-info-bd:#21405e; --o-info:#6aa2d8;
+    --o-neutral-bg:#232b25; --o-neutral-tx:#b3b0a6; --o-neutral-bd:#334038;
+    --o-alta:#8fb39c; --o-alta-tx:#0f1c15; --o-media:#4a3a17; --o-media-tx:#f0cf86; --o-baixa:#2a322c; --o-baixa-tx:#b3b0a6;
+    --o-c1:#8fb39c; --o-c2:#c9a66b; --o-c3:#a3b496; --o-c4:#6aa2d8; --o-c5:#e3c48f; --o-c6:#8a8f86;
+    --o-sh-1:0 1px 2px rgba(0,0,0,.3); --o-sh-2:0 8px 24px rgba(0,0,0,.35); --o-sh-3:0 16px 48px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --o-bg:#111813; --o-surface:#18211b; --o-surface-2:#1d2720; --o-surface-3:#243028;
+  --o-text:#ece6da; --o-text-2:#b3b0a6; --o-text-3:#868a80; --o-text-inv:#14271e;
+  --o-border:#2c3830; --o-border-2:#3b4a40; --o-focus:#c9a66b;
+  --o-primary:#8fb39c; --o-primary-hover:#a7c6b2; --o-primary-soft:#22332a; --o-on-primary:#0f1c15;
+  --o-accent:#c9a66b; --o-accent-soft:#33291c;
+  --o-ok-bg:#16301f; --o-ok-tx:#9fd6ae; --o-ok-bd:#24502f; --o-ok:#5fb37a;
+  --o-warn-bg:#33270f; --o-warn-tx:#f0cf86; --o-warn-bd:#5a4415; --o-warn:#e0a640;
+  --o-err-bg:#3a1714; --o-err-tx:#f4aca2; --o-err-bd:#5e2620; --o-err:#e5675a;
+  --o-info-bg:#14263a; --o-info-tx:#a9c9ec; --o-info-bd:#21405e; --o-info:#6aa2d8;
+  --o-neutral-bg:#232b25; --o-neutral-tx:#b3b0a6; --o-neutral-bd:#334038;
+  --o-alta:#8fb39c; --o-alta-tx:#0f1c15; --o-media:#4a3a17; --o-media-tx:#f0cf86; --o-baixa:#2a322c; --o-baixa-tx:#b3b0a6;
+  --o-c1:#8fb39c; --o-c2:#c9a66b; --o-c3:#a3b496; --o-c4:#6aa2d8; --o-c5:#e3c48f; --o-c6:#8a8f86;
+  --o-sh-1:0 1px 2px rgba(0,0,0,.3); --o-sh-2:0 8px 24px rgba(0,0,0,.35); --o-sh-3:0 16px 48px rgba(0,0,0,.5);
+}
+
+/* ---------- 2. BASE ---------- */
+.o-ui{font:var(--o-fs-base)/1.55 var(--o-font-text);color:var(--o-text);background:var(--o-bg);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+.o-ui *,.o-ui *::before,.o-ui *::after{box-sizing:border-box}
+.o-ui :focus-visible{outline:2px solid var(--o-focus);outline-offset:2px;border-radius:4px}
+.o-num{font-variant-numeric:tabular-nums lining-nums}
+.o-mono{font-family:var(--o-font-mono);font-size:.92em;letter-spacing:-.01em}
+.o-muted{color:var(--o-text-2)}
+.o-faint{color:var(--o-text-3)}
+.o-eyebrow{font-family:var(--o-font-title);font-size:var(--o-fs-xs);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--o-accent)}
+.o-h1{font-family:var(--o-font-title);font-weight:600;font-size:var(--o-fs-3xl);line-height:1.12;letter-spacing:-.02em;margin:0}
+.o-h2{font-family:var(--o-font-title);font-weight:600;font-size:var(--o-fs-2xl);line-height:1.2;letter-spacing:-.015em;margin:0}
+.o-h3{font-family:var(--o-font-title);font-weight:600;font-size:var(--o-fs-lg);line-height:1.3;margin:0}
+.o-h4{font-family:var(--o-font-title);font-weight:600;font-size:var(--o-fs-md);line-height:1.35;margin:0;letter-spacing:.01em}
+.o-small{font-size:var(--o-fs-sm)}
+.o-xs{font-size:var(--o-fs-xs)}
+.o-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.o-ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.o-ic-lg{width:20px;height:20px}
+.o-row{display:flex;align-items:center;gap:var(--o-s2);flex-wrap:wrap;min-width:0}
+.o-stack{display:grid;gap:var(--o-s3)}
+.o-divider{height:1px;background:var(--o-border);border:0;margin:var(--o-s4) 0}
+
+/* ---------- 3. BOTÕES ---------- */
+.o-btn{--h:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);padding:0 16px;border-radius:var(--o-r-md);border:1px solid transparent;font:600 var(--o-fs-md)/1 var(--o-font-title);letter-spacing:.01em;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background var(--o-dur),border-color var(--o-dur),color var(--o-dur),box-shadow var(--o-dur),transform var(--o-dur)}
+.o-btn:active{transform:translateY(1px)}
+.o-btn[disabled],.o-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none}
+.o-btn-primary{background:var(--o-primary);color:var(--o-on-primary);box-shadow:var(--o-sh-1)}
+.o-btn-primary:hover{background:var(--o-primary-hover)}
+.o-btn-secondary{background:var(--o-surface);color:var(--o-text);border-color:var(--o-border-2);box-shadow:var(--o-sh-1)}
+.o-btn-secondary:hover{border-color:var(--o-primary);color:var(--o-primary)}
+.o-btn-ghost{background:transparent;color:var(--o-text-2)}
+.o-btn-ghost:hover{background:var(--o-surface-3);color:var(--o-text)}
+.o-btn-accent{background:var(--o-accent);color:#fff}
+.o-btn-accent:hover{filter:brightness(.94)}
+.o-btn-danger{background:var(--o-surface);color:var(--o-err);border-color:var(--o-err-bd)}
+.o-btn-danger:hover{background:var(--o-err-bg)}
+.o-btn-sm{--h:30px;padding:0 11px;font-size:var(--o-fs-sm);border-radius:var(--o-r-sm)}
+.o-btn-lg{--h:46px;padding:0 22px;font-size:var(--o-fs-base)}
+.o-btn-icon{width:var(--h);padding:0}
+.o-btn .o-kbd{margin-left:4px}
+.o-btn-loading{position:relative;color:transparent!important;pointer-events:none}
+.o-btn-loading::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--o-on-primary);border-right-color:transparent;animation:o-spin .7s linear infinite}
+.o-btn-secondary.o-btn-loading::after{border-color:var(--o-primary);border-right-color:transparent}
+@keyframes o-spin{to{transform:rotate(360deg)}}
+.o-kbd{font:600 .68rem/1 var(--o-font-mono);padding:3px 5px;border-radius:4px;border:1px solid var(--o-border-2);border-bottom-width:2px;color:var(--o-text-2);background:var(--o-surface-2)}
+
+/* grupo segmentado */
+.o-seg{display:inline-flex;max-width:100%;min-width:0;overflow-x:auto;padding:3px;gap:2px;background:var(--o-surface-3);border-radius:var(--o-r-md);border:1px solid var(--o-border)}
+.o-seg button{border:0;background:transparent;font:600 var(--o-fs-sm)/1 var(--o-font-title);color:var(--o-text-2);padding:7px 12px;border-radius:7px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.o-seg button[aria-pressed="true"]{background:var(--o-surface);color:var(--o-text);box-shadow:var(--o-sh-1)}
+.o-seg .o-count{font-weight:700;color:var(--o-text-3)}
+
+/* ---------- 4. SELOS ---------- */
+.o-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:var(--o-r-pill);font:700 .7rem/1 var(--o-font-title);letter-spacing:.02em;white-space:nowrap;border:1px solid transparent;background:var(--o-neutral-bg);color:var(--o-neutral-tx)}
+.o-badge-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.o-badge-sq{border-radius:5px}
+.o-badge-ok{background:var(--o-ok-bg);color:var(--o-ok-tx);border-color:var(--o-ok-bd)}
+.o-badge-warn{background:var(--o-warn-bg);color:var(--o-warn-tx);border-color:var(--o-warn-bd)}
+.o-badge-err{background:var(--o-err-bg);color:var(--o-err-tx);border-color:var(--o-err-bd)}
+.o-badge-info{background:var(--o-info-bg);color:var(--o-info-tx);border-color:var(--o-info-bd)}
+.o-badge-outline{background:transparent;border-color:var(--o-border-2);color:var(--o-text-2)}
+/* chance de licenciamento: forma + cor (não depende só da cor) */
+.o-chance{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 6px;border-radius:var(--o-r-pill);font:700 .72rem/1 var(--o-font-title);letter-spacing:.03em;text-transform:uppercase}
+.o-chance i{display:inline-flex;gap:2px;align-items:flex-end;height:11px}
+.o-chance i b{width:3px;border-radius:1px;background:currentColor;opacity:.3}
+.o-chance i b:nth-child(1){height:5px}.o-chance i b:nth-child(2){height:8px}.o-chance i b:nth-child(3){height:11px}
+.o-chance-alta{background:var(--o-alta);color:var(--o-alta-tx)}
+.o-chance-alta i b{opacity:1}
+.o-chance-media{background:var(--o-media);color:var(--o-media-tx)}
+.o-chance-media i b:nth-child(-n+2){opacity:1}
+.o-chance-baixa{background:var(--o-baixa);color:var(--o-baixa-tx)}
+.o-chance-baixa i b:nth-child(1){opacity:1}
+.o-chance-fora{background:transparent;color:var(--o-text-3);border:1px dashed var(--o-border-2);text-decoration:line-through}
+/* etapa do funil */
+.o-stage{display:inline-flex;align-items:center;gap:6px;font:600 var(--o-fs-sm)/1 var(--o-font-text);color:var(--o-text)}
+.o-stage::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--st,var(--o-text-3));box-shadow:0 0 0 3px color-mix(in srgb,var(--st,var(--o-text-3)) 18%,transparent)}
+.o-stage-novo{--st:#8a8f86}.o-stage-contatado{--st:var(--o-info)}.o-stage-respondeu{--st:#7a5cc2}
+.o-stage-reuniao{--st:var(--o-warn)}.o-stage-proposta{--st:var(--o-accent)}.o-stage-cliente{--st:var(--o-ok)}
+.o-stage-perdido{--st:var(--o-text-3);color:var(--o-text-2)}.o-stage-naocontatar{--st:var(--o-err);color:var(--o-err-tx)}
+/* nível de prova (FATO / INDÍCIO / HIPÓTESE) */
+.o-proof{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:4px;font:800 .62rem/1 var(--o-font-title);letter-spacing:.1em;text-transform:uppercase;border:1px solid}
+.o-proof-fato{color:var(--o-ok-tx);border-color:var(--o-ok-bd);background:var(--o-ok-bg)}
+.o-proof-indicio{color:var(--o-warn-tx);border-color:var(--o-warn-bd);background:var(--o-warn-bg)}
+.o-proof-hipotese{color:var(--o-text-2);border-color:var(--o-border-2);background:transparent;border-style:dashed}
+/* órgão */
+.o-org{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;font:800 .62rem/1 var(--o-font-title);letter-spacing:.08em;background:var(--o-surface-3);color:var(--o-text-2);border:1px solid var(--o-border)}
+.o-org-ibama{background:#e6f0e9;color:#1d5a32;border-color:#c3dcc9}
+.o-org-inea{background:#e6eef6;color:#1f4a75;border-color:#c4d6ea}
+.o-org-pref{background:var(--o-terra-100);color:var(--o-terra-600);border-color:#e2d3bf}
+:root[data-theme="dark"] .o-org-ibama{background:#16301f;color:#9fd6ae;border-color:#24502f}
+:root[data-theme="dark"] .o-org-inea{background:#14263a;color:#a9c9ec;border-color:#21405e}
+:root[data-theme="dark"] .o-org-pref{background:#33291c;color:#e3c48f;border-color:#4d3d26}
+
+/* ---------- 5. CARTÕES E KPI ---------- */
+.o-card{background:var(--o-surface);border:1px solid var(--o-border);border-radius:var(--o-r-lg);box-shadow:var(--o-sh-1)}
+.o-card-pad{padding:var(--o-s5)}
+.o-card-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--o-s3);padding:var(--o-s4) var(--o-s5);border-bottom:1px solid var(--o-border)}
+.o-card-bd{padding:var(--o-s5)}
+.o-card-ft{padding:var(--o-s3) var(--o-s5);border-top:1px solid var(--o-border);background:var(--o-surface-2);border-radius:0 0 var(--o-r-lg) var(--o-r-lg);font-size:var(--o-fs-xs);color:var(--o-text-3)}
+
+.o-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--o-s4)}
+.o-kpi{position:relative;background:var(--o-surface);border:1px solid var(--o-border);border-radius:var(--o-r-lg);padding:var(--o-s4) var(--o-s5) var(--o-s4);box-shadow:var(--o-sh-1);display:grid;gap:6px;overflow:hidden}
+.o-kpi-lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 var(--o-fs-xs)/1.2 var(--o-font-title);letter-spacing:.08em;text-transform:uppercase;color:var(--o-text-2)}
+.o-kpi-val{font:600 2rem/1.05 var(--o-font-title);letter-spacing:-.025em;color:var(--o-text);font-variant-numeric:tabular-nums}
+.o-kpi-val small{font-size:.5em;font-weight:500;color:var(--o-text-2);letter-spacing:0;margin-left:2px}
+.o-kpi-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:var(--o-fs-sm);color:var(--o-text-2)}
+.o-delta{display:inline-flex;white-space:nowrap;align-items:center;gap:3px;font:700 var(--o-fs-xs)/1 var(--o-font-title);padding:4px 6px;border-radius:5px;font-variant-numeric:tabular-nums}
+.o-delta-up{background:var(--o-ok-bg);color:var(--o-ok-tx)}
+.o-delta-down{background:var(--o-err-bg);color:var(--o-err-tx)}
+.o-delta-flat{background:var(--o-neutral-bg);color:var(--o-neutral-tx)}
+.o-spark{width:100%;height:36px;display:block;margin-top:2px}
+.o-spark path.l{fill:none;stroke:var(--o-c1);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.o-spark path.a{fill:var(--o-primary-soft);stroke:none}
+.o-spark circle{fill:var(--o-surface);stroke:var(--o-c1);stroke-width:1.8}
+.o-kpi-src{font-size:.68rem;color:var(--o-text-3);display:flex;gap:6px;align-items:center;border-top:1px dashed var(--o-border);padding-top:8px;margin-top:4px}
+.o-kpi-hero{background:linear-gradient(150deg,var(--o-verde-800),var(--o-verde-900));border-color:transparent;color:var(--o-creme)}
+.o-kpi-hero .o-kpi-lbl,.o-kpi-hero .o-kpi-meta,.o-kpi-hero .o-kpi-src{color:rgba(245,240,232,.72)}
+.o-kpi-hero .o-kpi-val{color:#fff}
+.o-kpi-hero .o-kpi-src{border-color:rgba(245,240,232,.18)}
+.o-kpi-hero .o-spark path.l{stroke:#d9c9b1}
+.o-kpi-hero .o-spark path.a{fill:rgba(245,240,232,.10)}
+.o-kpi-hero .o-delta-up{background:rgba(159,214,174,.18);color:#bfe6c9}
+:root[data-theme="dark"] .o-kpi-hero{background:linear-gradient(150deg,#22392c,#16251c)}
+
+/* barra de meta / progresso */
+.o-progress{height:8px;border-radius:var(--o-r-pill);background:var(--o-surface-3);overflow:hidden}
+.o-progress>i{display:block;height:100%;border-radius:inherit;background:var(--o-primary);transition:width .5s var(--o-ease)}
+.o-progress-accent>i{background:var(--o-accent)}
+.o-progress-sm{height:5px}
+
+/* ---------- 6. FORMULÁRIOS E FILTROS ---------- */
+.o-field{display:grid;gap:6px}
+.o-label{font:600 var(--o-fs-sm)/1.2 var(--o-font-title);color:var(--o-text)}
+.o-hint{font-size:var(--o-fs-xs);color:var(--o-text-3)}
+.o-input,.o-select,.o-textarea{width:100%;height:38px;padding:0 12px;border-radius:var(--o-r-md);border:1px solid var(--o-border-2);background:var(--o-surface);color:var(--o-text);font:var(--o-fs-md) var(--o-font-text);transition:border-color var(--o-dur),box-shadow var(--o-dur)}
+.o-textarea{height:auto;min-height:88px;padding:10px 12px;resize:vertical;line-height:1.5}
+.o-select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23868a80' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.o-input:hover,.o-select:hover,.o-textarea:hover{border-color:var(--o-text-3)}
+.o-input:focus,.o-select:focus,.o-textarea:focus{outline:0;border-color:var(--o-primary);box-shadow:0 0 0 3px var(--o-primary-soft)}
+.o-input::placeholder,.o-textarea::placeholder{color:var(--o-text-3)}
+.o-input-ic{position:relative}
+.o-input-ic .o-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--o-text-3)}
+.o-input-ic .o-input{padding-left:36px}
+.o-input-ic .o-kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.o-field-err .o-input{border-color:var(--o-err);box-shadow:0 0 0 3px var(--o-err-bg)}
+.o-field-err .o-hint{color:var(--o-err-tx)}
+.o-field-ok .o-input{border-color:var(--o-ok)}
+.o-check{display:inline-flex;align-items:center;gap:9px;font-size:var(--o-fs-md);cursor:pointer;user-select:none}
+.o-check input{appearance:none;width:18px;height:18px;margin:0;border:1.5px solid var(--o-border-2);border-radius:5px;background:var(--o-surface);display:grid;place-items:center;cursor:pointer;transition:all var(--o-dur)}
+.o-check input[type=radio]{border-radius:50%}
+.o-check input:checked{background:var(--o-primary);border-color:var(--o-primary)}
+.o-check input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border:2px solid var(--o-on-primary);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.o-check input[type=radio]:checked::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--o-on-primary)}
+.o-switch{display:inline-flex;align-items:center;gap:10px;font-size:var(--o-fs-md);cursor:pointer}
+.o-switch input{appearance:none;width:36px;height:20px;border-radius:999px;background:var(--o-border-2);position:relative;margin:0;cursor:pointer;transition:background var(--o-dur)}
+.o-switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform var(--o-dur) var(--o-ease)}
+.o-switch input:checked{background:var(--o-primary)}
+.o-switch input:checked::after{transform:translateX(16px)}
+
+.o-filterbar{display:grid;grid-template-columns:minmax(220px,2.2fr) repeat(4,minmax(130px,1fr)) auto;gap:var(--o-s3);align-items:end;padding:var(--o-s4);background:var(--o-surface);border:1px solid var(--o-border);border-radius:var(--o-r-lg);box-shadow:var(--o-sh-1)}
+.o-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.o-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 10px;border-radius:var(--o-r-pill);background:var(--o-primary-soft);color:var(--o-primary);font:600 var(--o-fs-xs)/1 var(--o-font-title);border:1px solid color-mix(in srgb,var(--o-primary) 20%,transparent)}
+.o-chip b{font-weight:500;color:var(--o-text-2)}
+.o-chip button{border:0;background:transparent;color:inherit;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:14px;line-height:1}
+.o-chip button:hover{background:color-mix(in srgb,var(--o-primary) 15%,transparent)}
+.o-chip-add{background:transparent;border-style:dashed;border-color:var(--o-border-2);color:var(--o-text-2);padding-right:10px}
+
+/* ---------- 7. TABELA DENSA ---------- */
+.o-table-wrap{background:var(--o-surface);border:1px solid var(--o-border);border-radius:var(--o-r-lg);box-shadow:var(--o-sh-1);overflow:hidden}
+.o-table-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--o-s3);padding:var(--o-s3) var(--o-s4);border-bottom:1px solid var(--o-border);flex-wrap:wrap}
+.o-table-scroll{overflow:auto;max-height:520px}
+.o-table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--o-fs-sm)}
+.o-table th{position:sticky;top:0;z-index:1;background:var(--o-surface-2);text-align:left;font:700 .68rem/1.2 var(--o-font-title);letter-spacing:.08em;text-transform:uppercase;color:var(--o-text-2);padding:10px 12px;border-bottom:1px solid var(--o-border);white-space:nowrap}
+.o-table th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.o-table th button:hover{color:var(--o-text)}
+.o-table th[aria-sort] button{color:var(--o-primary)}
+.o-table th .o-sort{opacity:.45;font-size:.85em}
+.o-table th[aria-sort] .o-sort{opacity:1}
+.o-table td{padding:10px 12px;border-bottom:1px solid var(--o-border);vertical-align:middle}
+.o-table tbody tr{transition:background var(--o-dur)}
+.o-table tbody tr:hover{background:var(--o-surface-2)}
+.o-table tbody tr[aria-selected="true"]{background:var(--o-primary-soft)}
+.o-table tbody tr[aria-selected="true"] td:first-child{box-shadow:inset 3px 0 0 var(--o-primary)}
+.o-table tbody tr:last-child td{border-bottom:0}
+.o-table .r{text-align:right}
+.o-table .c{text-align:center}
+.o-table .w-check{width:36px}
+.o-cell-main{font-weight:700;color:var(--o-text);line-height:1.3}
+.o-cell-sub{font-size:var(--o-fs-xs);color:var(--o-text-3);margin-top:2px}
+.o-money{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.o-table-ft{display:flex;align-items:center;justify-content:space-between;gap:var(--o-s3);padding:var(--o-s3) var(--o-s4);border-top:1px solid var(--o-border);background:var(--o-surface-2);font-size:var(--o-fs-sm);color:var(--o-text-2);flex-wrap:wrap}
+.o-pager{display:inline-flex;gap:4px;align-items:center}
+.o-pager button{min-width:30px;height:30px;border-radius:7px;border:1px solid var(--o-border);background:var(--o-surface);color:var(--o-text-2);font:600 var(--o-fs-sm)/1 var(--o-font-title);cursor:pointer}
+.o-pager button[aria-current="page"]{background:var(--o-primary);border-color:var(--o-primary);color:var(--o-on-primary)}
+.o-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-s3);padding:8px var(--o-s4);background:var(--o-verde-800);color:var(--o-creme);font-size:var(--o-fs-sm)}
+.o-bulk .o-btn-ghost{color:var(--o-creme)}
+.o-bulk .o-btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+.o-scorebar{display:inline-grid;grid-template-columns:56px auto;align-items:center;gap:8px}
+.o-scorebar .o-progress{height:6px}
+
+/* tabela vira cartões no celular */
+@media (max-width:720px){
+  .o-table-stack thead{display:none}
+  .o-table-stack,.o-table-stack tbody,.o-table-stack tr,.o-table-stack td{display:block;width:100%}
+  .o-table-stack tr{padding:12px 14px;border-bottom:1px solid var(--o-border);display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+  .o-table-stack td{border:0;padding:0}
+  .o-table-stack td[data-l]::before{content:attr(data-l);display:block;font:700 .62rem/1.3 var(--o-font-title);letter-spacing:.08em;text-transform:uppercase;color:var(--o-text-3)}
+  .o-table-stack td.m-full{grid-column:1/-1}
+  .o-table-stack td.m-hide{display:none}
+  .o-table-stack td.r{text-align:left}
+  .o-table-stack tr[aria-selected="true"] td:first-child{box-shadow:none}
+  .o-table-stack tr[aria-selected="true"]{box-shadow:inset 3px 0 0 var(--o-primary)}
+}
+
+/* ---------- 8. FICHA DA EMPRESA ---------- */
+.o-dossier{background:var(--o-surface);border:1px solid var(--o-border);border-radius:var(--o-r-xl);box-shadow:var(--o-sh-2);overflow:hidden}
+.o-dossier-hd{padding:var(--o-s6);background:linear-gradient(180deg,var(--o-surface-2),var(--o-surface));border-bottom:1px solid var(--o-border);display:grid;grid-template-columns:auto 1fr auto;gap:var(--o-s4);align-items:start}
+.o-avatar{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--o-verde-800);color:var(--o-creme);font:700 1rem/1 var(--o-font-title);letter-spacing:.02em;flex:none}
+.o-avatar-sm{width:32px;height:32px;border-radius:8px;font-size:.72rem}
+.o-dossier-tabs{display:flex;gap:2px;padding:0 var(--o-s6);border-bottom:1px solid var(--o-border);overflow-x:auto}
+.o-tabs{display:flex;gap:2px;border-bottom:1px solid var(--o-border);overflow-x:auto}
+.o-tab{all:unset;cursor:pointer;padding:12px 14px;font:600 var(--o-fs-sm)/1 var(--o-font-title);color:var(--o-text-2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.o-tab:hover{color:var(--o-text)}
+.o-tab[aria-selected="true"]{color:var(--o-primary);border-bottom-color:var(--o-primary)}
+.o-tab .o-count{font:700 .65rem/1 var(--o-font-title);padding:3px 6px;border-radius:999px;background:var(--o-surface-3);color:var(--o-text-2)}
+.o-tab[aria-selected="true"] .o-count{background:var(--o-primary-soft);color:var(--o-primary)}
+.o-dossier-bd{display:grid;grid-template-columns:1.4fr 1fr;gap:0}
+.o-dossier-main{padding:var(--o-s6);border-right:1px solid var(--o-border);display:grid;gap:var(--o-s6);align-content:start}
+.o-dossier-side{padding:var(--o-s6);background:var(--o-surface-2);display:grid;gap:var(--o-s5);align-content:start}
+.o-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--o-s4) var(--o-s5);margin:0}
+.o-dl div{min-width:0}
+.o-dl dt{font:700 .64rem/1.2 var(--o-font-title);letter-spacing:.09em;text-transform:uppercase;color:var(--o-text-3);margin-bottom:4px}
+.o-dl dd{margin:0;font-size:var(--o-fs-md);color:var(--o-text);overflow-wrap:anywhere}
+.o-section-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:var(--o-s3)}
+.o-reason{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.o-reason li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;font-size:var(--o-fs-md);padding:10px 12px;border-radius:var(--o-r-md);background:var(--o-surface-2);border:1px solid var(--o-border)}
+.o-reason .pts{font:700 var(--o-fs-xs)/1 var(--o-font-title);color:var(--o-ok-tx);background:var(--o-ok-bg);padding:4px 6px;border-radius:5px;font-variant-numeric:tabular-nums}
+.o-reason .pts.neg{color:var(--o-err-tx);background:var(--o-err-bg)}
+.o-contact{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--o-border);border-radius:var(--o-r-md);background:var(--o-surface)}
+.o-contact .o-ic-wrap{width:30px;height:30px;border-radius:8px;background:var(--o-primary-soft);color:var(--o-primary);display:grid;place-items:center}
+
+/* rastro da fonte (todo número tem origem) */
+.o-source{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 12px;border-radius:var(--o-r-md);border:1px solid var(--o-border);background:var(--o-surface);font-size:var(--o-fs-xs);color:var(--o-text-2)}
+.o-source .o-ic{margin-top:1px;color:var(--o-accent)}
+.o-source a{color:var(--o-primary);font-weight:700;text-decoration:none;word-break:break-all}
+.o-source a:hover{text-decoration:underline}
+.o-source-inline{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;color:var(--o-text-3)}
+.o-source-inline a{color:inherit}
+
+/* ---------- 9. LINHA DO TEMPO ---------- */
+.o-timeline{list-style:none;margin:0;padding:0;position:relative}
+.o-timeline::before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;background:var(--o-border)}
+.o-tl{position:relative;display:grid;grid-template-columns:32px 1fr;gap:12px;padding-bottom:var(--o-s5)}
+.o-tl:last-child{padding-bottom:0}
+.o-tl-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--o-surface);border:2px solid var(--o-border-2);color:var(--o-text-2);z-index:1}
+.o-tl-dot .o-ic{width:14px;height:14px}
+.o-tl-ok .o-tl-dot{border-color:var(--o-ok);color:var(--o-ok);background:var(--o-ok-bg)}
+.o-tl-info .o-tl-dot{border-color:var(--o-info);color:var(--o-info);background:var(--o-info-bg)}
+.o-tl-warn .o-tl-dot{border-color:var(--o-warn);color:var(--o-warn);background:var(--o-warn-bg)}
+.o-tl-next .o-tl-dot{border-style:dashed;border-color:var(--o-accent);color:var(--o-accent);background:var(--o-accent-soft)}
+.o-tl-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.o-tl-t{font:700 var(--o-fs-md)/1.3 var(--o-font-title)}
+.o-tl-when{font-size:var(--o-fs-xs);color:var(--o-text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.o-tl-body{margin-top:4px;font-size:var(--o-fs-md);color:var(--o-text-2)}
+.o-tl-note{margin-top:8px;padding:10px 12px;background:var(--o-surface-2);border-radius:var(--o-r-md);border:1px solid var(--o-border);font-size:var(--o-fs-sm);color:var(--o-text)}
+
+/* ---------- 10. FUNIL ---------- */
+.o-funnel{display:grid;gap:6px}
+.o-funnel-row{display:grid;grid-template-columns:140px 1fr 70px;gap:12px;align-items:center}
+.o-funnel-lbl{font:600 var(--o-fs-sm)/1.2 var(--o-font-title);color:var(--o-text)}
+.o-funnel-lbl small{display:block;font:400 var(--o-fs-xs) var(--o-font-text);color:var(--o-text-3);margin-top:2px}
+.o-funnel-bar{height:34px;display:flex;justify-content:center}
+.o-funnel-bar i{display:flex;align-items:center;justify-content:center;height:100%;border-radius:6px;background:var(--o-c1);color:var(--o-on-primary);font:700 var(--o-fs-sm)/1 var(--o-font-title);font-variant-numeric:tabular-nums;min-width:34px;transition:width .6s var(--o-ease)}
+.o-funnel-row:nth-child(2) i{background:var(--o-verde-700)}
+.o-funnel-row:nth-child(3) i{background:var(--o-salvia-500)}
+.o-funnel-row:nth-child(4) i{background:var(--o-terra-500)}
+.o-funnel-row:nth-child(5) i{background:var(--o-terra-600)}
+.o-funnel-row:nth-child(6) i{background:var(--o-ok)}
+:root[data-theme="dark"] .o-funnel-bar i{color:#fff}
+.o-funnel-conv{text-align:right;font:700 var(--o-fs-xs)/1.2 var(--o-font-title);color:var(--o-text-2);font-variant-numeric:tabular-nums}
+.o-funnel-conv small{display:block;font-weight:400;color:var(--o-text-3)}
+
+/* ---------- 11. GRÁFICOS (SVG) ---------- */
+.o-chart{width:100%;height:auto;display:block;overflow:visible}
+.o-chart .grid line{stroke:var(--o-border);stroke-width:1}
+.o-chart .grid text,.o-chart .axis text{fill:var(--o-text-3);font:600 10px var(--o-font-title)}
+.o-chart .bar{fill:var(--o-c1);transition:opacity var(--o-dur)}
+.o-chart .bar.b2{fill:var(--o-c2)}
+.o-chart .bar:hover{opacity:.82}
+.o-chart .lbl{fill:var(--o-text);font:700 10.5px var(--o-font-title)}
+.o-chart .line{fill:none;stroke:var(--o-c1);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.o-chart .line.l2{stroke:var(--o-c2);stroke-dasharray:4 4}
+.o-chart .area{fill:var(--o-c1);opacity:.08}
+.o-chart .pt{fill:var(--o-surface);stroke:var(--o-c1);stroke-width:2}
+.o-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--o-fs-xs);color:var(--o-text-2)}
+.o-legend span{display:inline-flex;align-items:center;gap:6px}
+.o-legend i{width:10px;height:10px;border-radius:3px;background:var(--o-c1)}
+.o-legend i.dash{height:2px;border-radius:0;background:repeating-linear-gradient(90deg,var(--o-c2) 0 4px,transparent 4px 7px);width:16px}
+.o-hbar{display:grid;grid-template-columns:minmax(90px,140px) 1fr 56px;gap:10px;align-items:center;font-size:var(--o-fs-sm);margin:7px 0}
+.o-hbar-t{height:10px;border-radius:5px;background:var(--o-surface-3);overflow:hidden}
+.o-hbar-t i{display:block;height:100%;border-radius:5px;background:var(--o-c1)}
+.o-hbar-v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.o-donut{--p:0;--c:var(--o-c1);width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--o-surface-3) 0);display:grid;place-items:center}
+.o-donut::before{content:attr(data-v);width:62px;height:62px;border-radius:50%;background:var(--o-surface);display:grid;place-items:center;font:700 1rem/1 var(--o-font-title);color:var(--o-text)}
+
+/* ---------- 12. AVISOS, TOAST, ESTADOS ---------- */
+.o-alert{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 14px;border-radius:var(--o-r-md);border:1px solid var(--o-neutral-bd);background:var(--o-neutral-bg);color:var(--o-neutral-tx);font-size:var(--o-fs-md)}
+.o-alert strong{display:block;font-family:var(--o-font-title);font-size:var(--o-fs-md);color:inherit;margin-bottom:2px}
+.o-alert p{margin:0}
+.o-alert .o-ic{width:18px;height:18px;margin-top:1px}
+.o-alert-info{background:var(--o-info-bg);border-color:var(--o-info-bd);color:var(--o-info-tx)}
+.o-alert-ok{background:var(--o-ok-bg);border-color:var(--o-ok-bd);color:var(--o-ok-tx)}
+.o-alert-warn{background:var(--o-warn-bg);border-color:var(--o-warn-bd);color:var(--o-warn-tx)}
+.o-alert-err{background:var(--o-err-bg);border-color:var(--o-err-bd);color:var(--o-err-tx)}
+.o-banner{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;font:600 var(--o-fs-sm)/1.3 var(--o-font-title);background:repeating-linear-gradient(-45deg,var(--o-warn-bg) 0 12px,color-mix(in srgb,var(--o-warn-bg) 70%,var(--o-warn-bd)) 12px 24px);color:var(--o-warn-tx);border-bottom:1px solid var(--o-warn-bd);text-align:center}
+.o-toast{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-width:280px;max-width:420px;padding:12px 14px;border-radius:var(--o-r-md);background:var(--o-verde-900);color:var(--o-creme);box-shadow:var(--o-sh-3);font-size:var(--o-fs-md)}
+.o-toast .o-ic{color:#9fd6ae}
+.o-toast button{all:unset;cursor:pointer;font:700 var(--o-fs-sm)/1 var(--o-font-title);color:#e3c48f}
+.o-empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:var(--o-s10) var(--o-s6);border:1px dashed var(--o-border-2);border-radius:var(--o-r-lg);background:var(--o-surface)}
+.o-empty-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--o-surface-3);color:var(--o-text-2)}
+.o-empty-ic .o-ic{width:26px;height:26px}
+.o-empty p{margin:0;max-width:360px;color:var(--o-text-2);font-size:var(--o-fs-md)}
+.o-empty-err .o-empty-ic{background:var(--o-err-bg);color:var(--o-err)}
+.o-empty-lock .o-empty-ic{background:var(--o-accent-soft);color:var(--o-accent)}
+.o-skel{display:block;border-radius:6px;background:linear-gradient(90deg,var(--o-surface-3) 0%,var(--o-surface-2) 50%,var(--o-surface-3) 100%);background-size:200% 100%;animation:o-shimmer 1.3s ease-in-out infinite}
+@keyframes o-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.o-skel,.o-btn-loading::after{animation:none}}
+
+/* ---------- 13. NAVEGAÇÃO / ESTRUTURA DE PÁGINA ---------- */
+.o-appbar{display:flex;align-items:center;gap:var(--o-s4);height:60px;padding:0 var(--o-s5);background:var(--o-verde-900);color:var(--o-creme)}
+.o-appbar .o-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.o-brand-name{font:500 .95rem/1 var(--o-font-title);letter-spacing:.3em}
+.o-brand-sub{display:block;font:500 .5rem/1 var(--o-font-title);letter-spacing:.28em;text-transform:uppercase;opacity:.7;margin-top:4px}
+.o-appbar nav{display:flex;gap:2px;margin-left:var(--o-s4)}
+.o-appbar nav a{color:rgba(245,240,232,.72);text-decoration:none;font:600 var(--o-fs-sm)/1 var(--o-font-title);padding:9px 12px;border-radius:8px}
+.o-appbar nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.o-appbar nav a[aria-current="page"]{color:#fff;background:rgba(255,255,255,.12)}
+.o-appbar .o-right{margin-left:auto;display:flex;align-items:center;gap:var(--o-s3)}
+.o-appbar .o-input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;height:34px}
+.o-appbar .o-input::placeholder{color:rgba(245,240,232,.55)}
+.o-appbar .o-input-ic .o-ic{color:rgba(245,240,232,.6)}
+.o-appbar .o-kbd{background:transparent;border-color:rgba(255,255,255,.2);color:rgba(245,240,232,.7)}
+.o-crumbs{display:flex;align-items:center;gap:6px;font-size:var(--o-fs-sm);color:var(--o-text-3);flex-wrap:wrap}
+.o-crumbs a{color:var(--o-text-2);text-decoration:none}
+.o-crumbs a:hover{color:var(--o-primary)}
+.o-crumbs [aria-current]{color:var(--o-text);font-weight:700}
+.o-pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--o-s4);flex-wrap:wrap}
+.o-side{display:grid;gap:2px;align-content:start}
+.o-side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--o-text-2);text-decoration:none;font:600 var(--o-fs-sm)/1 var(--o-font-title)}
+.o-side a:hover{background:var(--o-surface-3);color:var(--o-text)}
+.o-side a[aria-current="page"]{background:var(--o-primary-soft);color:var(--o-primary)}
+.o-side a .o-count{margin-left:auto;font-size:.66rem;padding:3px 6px;border-radius:999px;background:var(--o-surface-3);color:var(--o-text-2)}
+.o-side-t{font:700 .62rem/1 var(--o-font-title);letter-spacing:.12em;text-transform:uppercase;color:var(--o-text-3);padding:14px 12px 6px}
+
+/* ---------- 14. MODAL / GAVETA ---------- */
+.o-modal{width:min(460px,100%);background:var(--o-surface);border-radius:var(--o-r-xl);box-shadow:var(--o-sh-3);border:1px solid var(--o-border);overflow:hidden}
+.o-modal-bd{padding:var(--o-s6);display:grid;gap:10px}
+.o-modal-ft{display:flex;justify-content:flex-end;gap:8px;padding:var(--o-s4) var(--o-s6);background:var(--o-surface-2);border-top:1px solid var(--o-border)}
+.o-modal-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--o-err-bg);color:var(--o-err)}
+.o-scrim{background:rgba(12,22,16,.5);backdrop-filter:blur(2px)}
+
+/* ---------- 15. RESPONSIVO ---------- */
+@media (max-width:1080px){
+  .o-filterbar{grid-template-columns:1fr 1fr 1fr}
+  .o-filterbar>:first-child{grid-column:1/-1}
+}
+@media (max-width:860px){
+  .o-dossier-bd{grid-template-columns:1fr}
+  .o-dossier-main{border-right:0;border-bottom:1px solid var(--o-border)}
+  .o-appbar nav{display:none}
+}
+@media (max-width:620px){
+  .o-filterbar{grid-template-columns:1fr 1fr}
+  .o-dossier-hd{grid-template-columns:auto 1fr;padding:var(--o-s4)}
+  .o-dossier-hd>:last-child{grid-column:1/-1}
+  .o-dossier-tabs,.o-dossier-main,.o-dossier-side{padding-left:var(--o-s4);padding-right:var(--o-s4)}
+  .o-dl{grid-template-columns:1fr 1fr}
+  .o-funnel-row{grid-template-columns:96px 1fr 52px;gap:8px}
+  .o-kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .o-kpi{padding:12px}
+  .o-kpi-val{font-size:1.45rem}
+  .o-h1{font-size:1.75rem}
+  .o-appbar .o-search{display:none}
+}
+
+/* ---------- só da vitrine (não faz parte da biblioteca) ---------- */
+html,body{margin:0}
+body.o-ui{min-height:100vh}
+.v-top{position:sticky;top:0;z-index:30}
+.v-layout{display:grid;grid-template-columns:232px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.v-nav{position:sticky;top:96px;align-self:start;height:calc(100vh - 96px);overflow:auto;padding:24px 12px 40px 20px}
+.v-main{padding:28px 32px 80px;min-width:0;display:grid;gap:56px}
+.v-sec{scroll-margin-top:110px;display:grid;gap:20px}
+.v-sec>header{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--o-border)}
+.v-sec>header p{margin:0;color:var(--o-text-2);max-width:760px}
+.v-num{font:700 .7rem/1 var(--o-font-mono);color:var(--o-accent)}
+.v-grid{display:grid;gap:16px}
+.v-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v-demo{background:var(--o-surface);border:1px solid var(--o-border);border-radius:var(--o-r-lg);padding:20px;display:grid;gap:14px;align-content:start}
+.v-demo-alt{background:var(--o-bg)}
+.v-cap{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.v-cap code{font:600 .7rem/1.4 var(--o-font-mono);color:var(--o-text-3);background:var(--o-surface-3);padding:2px 6px;border-radius:4px}
+.v-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.v-sw div{border:1px solid var(--o-border);border-radius:10px;overflow:hidden;background:var(--o-surface);font-size:.72rem}
+.v-sw i{display:block;height:56px}
+.v-sw span{display:block;padding:7px 9px 0;font:700 .74rem var(--o-font-title)}
+.v-sw code{display:block;padding:2px 9px 8px;font:500 .66rem var(--o-font-mono);color:var(--o-text-3)}
+.v-type{display:grid;grid-template-columns:120px 1fr;gap:10px 18px;align-items:baseline}
+.v-type code{font:500 .7rem var(--o-font-mono);color:var(--o-text-3)}
+.v-screen{border:1px solid var(--o-border);border-radius:16px;overflow:hidden;box-shadow:var(--o-sh-2);background:var(--o-bg)}
+.v-screen-in{padding:22px;display:grid;gap:18px}
+.v-phone{width:390px;max-width:100%;border:10px solid #1b1f1c;border-radius:38px;overflow:hidden;background:var(--o-bg);box-shadow:var(--o-sh-3);justify-self:center}
+.v-phone-in{height:720px;overflow:auto}
+.v-code{background:#14271e;color:#e8e1d3;border-radius:12px;padding:16px 18px;font:500 .78rem/1.6 var(--o-font-mono);overflow:auto;margin:0;white-space:pre}
+.v-code .k{color:#c9a66b}.v-code .s{color:#9fd6ae}.v-code .c{color:#7f8f84}
+.v-fake{font:800 .62rem/1 var(--o-font-title);letter-spacing:.12em;text-transform:uppercase;color:var(--o-warn-tx);background:var(--o-warn-bg);border:1px solid var(--o-warn-bd);padding:4px 7px;border-radius:4px}
+.v-rule{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--o-border);border-radius:10px;background:var(--o-surface)}
+.v-rule b{font-family:var(--o-font-title)}
+.v-mnav{display:none}
+@media (max-width:1100px){.v-g3{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){
+  .v-layout{grid-template-columns:minmax(0,1fr)}
+  .v-sec{min-width:0}
+  .v-date{display:none}
+  .o-appbar .o-seg button{padding:7px 8px}
+  .v-nav{display:none}
+  .v-mnav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--o-surface);border-bottom:1px solid var(--o-border)}
+  .v-mnav a{flex:none;font:600 .74rem/1 var(--o-font-title);color:var(--o-text-2);text-decoration:none;padding:8px 10px;border-radius:999px;border:1px solid var(--o-border)}
+  .v-main{padding:20px 16px 60px;gap:44px}
+  .v-g2,.v-g3{grid-template-columns:minmax(0,1fr)}
+  .v-demo,.v-grid>*,.v-demo>*{min-width:0;max-width:100%}
+  .v-cap code{white-space:normal;word-break:break-all;min-width:0}
+  .v-cap{min-width:0}
+  .v-screen-in{padding:14px}
+  .v-phone{width:100%;border:0;border-radius:0;box-shadow:none}
+  .v-phone-in{height:auto}
+}
+</style>
+</head>
+<body class="o-ui">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1 3h6l1-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11A8 8 0 0 0 5.5 6.5L3 9M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M3 4v5h5M21 20v-5h-5"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol><symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5s.8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol><symbol id="i-cursor" viewBox="0 0 24 24"><path d="m5 3 14 7-6 2-2 6z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></symbol></svg>
+
+<div class="v-top">
+  <header class="o-appbar">
+    <a class="o-brand" href="#topo"><svg width="30" height="30" style="background:#F5F0E8;border-radius:50%;padding:2px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Origem Consultoria Ambiental"><defs><linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8956a"/><stop offset="1" stop-color="#8a6a48"/></linearGradient></defs><path d="M48 12 A38 38 0 0 0 48 88 Z" fill="#1F3B2E"/><path d="M48 22 C30 32 25 60 48 80 Z" fill="#6B7F62" stroke="#F5F0E8" stroke-width="1.6" stroke-linejoin="round"/><path d="M47 76 C40 62 38 44 44 30 M42 58 L35 52 M43 47 L37 42 M41 67 L35 63" fill="none" stroke="#F5F0E8" stroke-width=".9" stroke-linecap="round"/><path d="M53 14 A36 36 0 0 1 53 86" fill="none" stroke="url(#bz)" stroke-width="2.4" stroke-linecap="round"/><rect x="48.4" y="3" width="3.2" height="94" rx="1" fill="#1F3B2E"/></svg><span><span class="o-brand-name">ORIGEM</span><span class="o-brand-sub">UI · Biblioteca v1.0</span></span></a>
+    <div class="o-right">
+      <span class="o-small v-date" style="opacity:.7">01/12/2026</span>
+      <div class="o-seg" role="group" aria-label="Tema" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)">
+        <button type="button" data-theme-set="light" aria-pressed="true"><svg class="o-ic"><use href="#i-sun"/></svg>Claro</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false"><svg class="o-ic"><use href="#i-moon"/></svg>Escuro</button>
+      </div>
+    </div>
+  </header>
+  <div class="o-banner"><svg class="o-ic"><use href="#i-alert"/></svg>Todos os dados desta página são FICTÍCIOS, só para exemplo. CNPJs com dígito verificador inválido de propósito.</div>
+  <nav class="v-mnav" aria-label="Seções">
+    <a href="#s0">Tela</a><a href="#s1">Fundamentos</a><a href="#s2">Botões</a><a href="#s3">Selos</a><a href="#s4">KPIs</a><a href="#s5">Gráficos</a><a href="#s6">Filtros</a><a href="#s7">Tabela</a><a href="#s8">Ficha</a><a href="#s9">Avisos</a><a href="#s10">Estados</a><a href="#s11">Celular</a><a href="#s12">Como usar</a>
+  </nav>
+</div>
+
+<div class="v-layout" id="topo">
+  <aside class="v-nav">
+    <nav class="o-side" aria-label="Seções">
+      <div class="o-side-t">Visão</div>
+      <a href="#s0" aria-current="page"><svg class="o-ic"><use href="#i-grid"/></svg>Tela composta</a>
+      <div class="o-side-t">Fundamentos</div>
+      <a href="#s1"><svg class="o-ic"><use href="#i-palette"/></svg>Cores e tipos</a>
+      <div class="o-side-t">Componentes</div>
+      <a href="#s2"><svg class="o-ic"><use href="#i-cursor"/></svg>Botões</a>
+      <a href="#s3"><svg class="o-ic"><use href="#i-tag"/></svg>Selos</a>
+      <a href="#s4"><svg class="o-ic"><use href="#i-trend"/></svg>Indicadores</a>
+      <a href="#s5"><svg class="o-ic"><use href="#i-chart"/></svg>Gráficos e funil</a>
+      <a href="#s6"><svg class="o-ic"><use href="#i-filter"/></svg>Filtros e campos</a>
+      <a href="#s7"><svg class="o-ic"><use href="#i-table"/></svg>Tabela densa</a>
+      <a href="#s8"><svg class="o-ic"><use href="#i-building"/></svg>Ficha da empresa</a>
+      <a href="#s9"><svg class="o-ic"><use href="#i-bell"/></svg>Avisos e modais</a>
+      <a href="#s10"><svg class="o-ic"><use href="#i-inbox"/></svg>Estados</a>
+      <a href="#s11"><svg class="o-ic"><use href="#i-phone"/></svg>Celular</a>
+      <div class="o-side-t">Guia</div>
+      <a href="#s12"><svg class="o-ic"><use href="#i-book"/></svg>Como usar</a>
+    </nav>
+  </aside>
+
+  <main class="v-main">
+
+  <!-- ================= 0. TELA COMPOSTA ================= -->
+  <section class="v-sec" id="s0">
+    <header>
+      <span class="v-num">00 · VISÃO</span>
+      <h1 class="o-h1">Painel de prospecção, montado só com a biblioteca</h1>
+      <p>Como os componentes se juntam numa tela real da área restrita: barra do aplicativo, indicadores com fonte, filtros com chips, tabela densa com seleção em lote.</p>
+    </header>
+    <div class="v-screen">
+      <header class="o-appbar">
+        <a class="o-brand" href="#s0"><svg width="30" height="30" style="background:#F5F0E8;border-radius:50%;padding:2px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Origem Consultoria Ambiental"><defs><linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8956a"/><stop offset="1" stop-color="#8a6a48"/></linearGradient></defs><path d="M48 12 A38 38 0 0 0 48 88 Z" fill="#1F3B2E"/><path d="M48 22 C30 32 25 60 48 80 Z" fill="#6B7F62" stroke="#F5F0E8" stroke-width="1.6" stroke-linejoin="round"/><path d="M47 76 C40 62 38 44 44 30 M42 58 L35 52 M43 47 L37 42 M41 67 L35 63" fill="none" stroke="#F5F0E8" stroke-width=".9" stroke-linecap="round"/><path d="M53 14 A36 36 0 0 1 53 86" fill="none" stroke="url(#bz)" stroke-width="2.4" stroke-linecap="round"/><rect x="48.4" y="3" width="3.2" height="94" rx="1" fill="#1F3B2E"/></svg><span><span class="o-brand-name">ORIGEM</span><span class="o-brand-sub">Radar ambiental</span></span></a>
+        <nav aria-label="Principal"><a href="#s0" aria-current="page">Prospecção</a><a href="#s0">Empresas</a><a href="#s0">Funil</a><a href="#s0">Fontes</a></nav>
+        <div class="o-right">
+          <label class="o-input-ic o-search" style="width:240px"><svg class="o-ic"><use href="#i-search"/></svg><input class="o-input" placeholder="Buscar CNPJ ou razão social"><span class="o-kbd">/</span></label>
+          <span class="o-avatar o-avatar-sm" style="background:var(--o-terra-500)">CC</span>
+        </div>
+      </header>
+      <div class="v-screen-in">
+        <div class="o-pagehead">
+          <div class="o-stack" style="gap:6px">
+            <nav class="o-crumbs" aria-label="Trilha"><a href="#s0">Radar</a><span>/</span><span aria-current="page">Fila de prospecção</span></nav>
+            <h2 class="o-h2">Fila de prospecção</h2>
+            <span class="o-source-inline"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-refresh"/></svg>Coleta de 01/12/2026 06:14 · IBAMA, INEA, diários municipais</span>
+          </div>
+          <div class="o-row">
+            <button class="o-btn o-btn-secondary"><svg class="o-ic"><use href="#i-download"/></svg>Exportar</button>
+            <button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-plus"/></svg>Registrar contato</button>
+          </div>
+        </div>
+        <div class="o-kpis">
+          <div class="o-kpi o-kpi-hero"><div class="o-kpi-lbl">Empresas no radar <svg class="o-ic"><use href="#i-building"/></svg></div><div class="o-kpi-val">1.248</div><div class="o-kpi-meta"><span class="o-delta o-delta-up">▲ 6,2%</span>vs. 30 dias antes</div><svg class="o-spark" viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0.0,33.0 L20.0,29.9 L40.0,27.6 L60.0,24.6 L80.0,20.4 L100.0,21.1 L120.0,17.3 L140.0,14.0 L160.0,12.6 L180.0,9.9 L200.0,7.3 L220.0,5.0 L220,36 L0,36 Z"/><path class="l" d="M0.0,33.0 L20.0,29.9 L40.0,27.6 L60.0,24.6 L80.0,20.4 L100.0,21.1 L120.0,17.3 L140.0,14.0 L160.0,12.6 L180.0,9.9 L200.0,7.3 L220.0,5.0" vector-effect="non-scaling-stroke"/></svg></div>
+          <div class="o-kpi"><div class="o-kpi-lbl">Alta chance <span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></div><div class="o-kpi-val">87</div><div class="o-kpi-meta"><span class="o-delta o-delta-up">▲ 12</span>novas na semana</div><svg class="o-spark" viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0.0,33.0 L20.0,28.2 L40.0,30.6 L60.0,25.8 L80.0,23.4 L100.0,18.6 L120.0,20.2 L140.0,17.0 L160.0,14.6 L180.0,11.4 L200.0,8.2 L220.0,5.0 L220,36 L0,36 Z"/><path class="l" d="M0.0,33.0 L20.0,28.2 L40.0,30.6 L60.0,25.8 L80.0,23.4 L100.0,18.6 L120.0,20.2 L140.0,17.0 L160.0,14.6 L180.0,11.4 L200.0,8.2 L220.0,5.0" vector-effect="non-scaling-stroke"/></svg></div>
+          <div class="o-kpi"><div class="o-kpi-lbl">Taxa de resposta</div><div class="o-kpi-val">18,6<small>%</small></div><div class="o-kpi-meta"><span class="o-delta o-delta-down">▼ 2,1 p.p.</span>meta 25%</div><div class="o-progress o-progress-sm"><i style="width:74%"></i></div></div>
+          <div class="o-kpi"><div class="o-kpi-lbl">Propostas em aberto</div><div class="o-kpi-val"><small style="margin:0 2px 0 0">R$</small>146<small>mil</small></div><div class="o-kpi-meta"><span class="o-delta o-delta-flat">= 0</span>5 propostas</div><svg class="o-spark" viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0.0,33.0 L20.0,26.0 L40.0,14.6 L60.0,6.8 L80.0,16.4 L100.0,10.2 L120.0,5.0 L140.0,7.6 L160.0,10.2 L180.0,10.2 L200.0,10.2 L220.0,10.2 L220,36 L0,36 Z"/><path class="l" d="M0.0,33.0 L20.0,26.0 L40.0,14.6 L60.0,6.8 L80.0,16.4 L100.0,10.2 L120.0,5.0 L140.0,7.6 L160.0,10.2 L180.0,10.2 L200.0,10.2 L220.0,10.2" vector-effect="non-scaling-stroke"/></svg></div>
+        </div>
+        <div class="o-table-wrap">
+          <div class="o-bulk" id="bulk0"><b>2 selecionadas</b><button class="o-btn o-btn-ghost o-btn-sm"><svg class="o-ic"><use href="#i-user"/></svg>Atribuir</button><button class="o-btn o-btn-ghost o-btn-sm"><svg class="o-ic"><use href="#i-check"/></svg>Marcar contatadas</button><button class="o-btn o-btn-ghost o-btn-sm" style="margin-left:auto">Limpar</button></div>
+          <div class="o-table-scroll" style="max-height:none">
+          <table class="o-table o-table-stack">
+            <thead><tr><th class="w-check"><label class="o-check"><input type="checkbox" aria-label="Selecionar todas"></label></th><th aria-sort="descending"><button>Empresa <span class="o-sort">↓</span></button></th><th><button>Chance <span class="o-sort">↕</span></button></th><th>Origem</th><th><button>Município <span class="o-sort">↕</span></button></th><th class="r"><button>Multas <span class="o-sort">↕</span></button></th><th>Etapa</th><th></th></tr></thead>
+            <tbody>
+              <tr aria-selected="true"><td class="w-check m-hide"><label class="o-check"><input type="checkbox" checked aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Exemplo Logística Portuária Ltda</div><div class="o-cell-sub o-mono">12.345.678/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></td><td data-l="Origem"><span class="o-org o-org-ibama">IBAMA</span> <span class="o-org o-org-inea">INEA</span></td><td data-l="Município">Itaguaí</td><td class="r" data-l="Multas"><span class="o-money">R$ 412.500</span></td><td data-l="Etapa"><span class="o-stage o-stage-novo">Novo</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+              <tr aria-selected="true"><td class="w-check m-hide"><label class="o-check"><input type="checkbox" checked aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Cerâmica Modelo do Norte Ltda</div><div class="o-cell-sub o-mono">98.765.432/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></td><td data-l="Origem"><span class="o-org o-org-inea">INEA</span></td><td data-l="Município">Campos dos Goytacazes</td><td class="r" data-l="Multas"><span class="o-money">R$ 88.000</span></td><td data-l="Etapa"><span class="o-stage o-stage-contatado">Contatado</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+              <tr><td class="w-check m-hide"><label class="o-check"><input type="checkbox" aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Pedreira Demonstração S.A.</div><div class="o-cell-sub o-mono">45.123.987/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-media"><i><b></b><b></b><b></b></i>Média</span></td><td data-l="Origem"><span class="o-org o-org-pref">PREF.</span></td><td data-l="Município">Nova Iguaçu</td><td class="r" data-l="Multas"><span class="o-money">R$ 35.200</span></td><td data-l="Etapa"><span class="o-stage o-stage-respondeu">Respondeu</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+              <tr><td class="w-check m-hide"><label class="o-check"><input type="checkbox" aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Posto Fictício Serra Verde Ltda</div><div class="o-cell-sub o-mono">31.415.926/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-media"><i><b></b><b></b><b></b></i>Média</span></td><td data-l="Origem"><span class="o-org o-org-ibama">IBAMA</span></td><td data-l="Município">Petrópolis</td><td class="r" data-l="Multas"><span class="o-money">R$ 12.000</span></td><td data-l="Etapa"><span class="o-stage o-stage-reuniao">Reunião</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="o-table-ft"><span>Mostrando 1–4 de <b class="o-num">87</b> com chance Alta</span><div class="o-pager"><button aria-label="Anterior">‹</button><button aria-current="page">1</button><button>2</button><button>3</button><button aria-label="Próxima">›</button></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 1. FUNDAMENTOS ================= -->
+  <section class="v-sec" id="s1">
+    <header><span class="v-num">01 · FUNDAMENTOS</span><h2 class="o-h2">Cores, tipografia, espaço</h2><p>Tudo vem de variáveis (tokens) no topo do arquivo <code>origem-ui.css</code>. Mudou o token, muda em todas as páginas. Paleta tirada do manual da marca Origem.</p></header>
+    <div class="v-demo">
+      <div class="v-cap"><h3 class="o-h4">Marca</h3><code>--o-verde-800 · --o-salvia-500 · --o-areia-300 · --o-terra-500</code></div>
+      <div class="v-sw">
+        <div><i style="background:#14271e"></i><span>Verde 900</span><code>#14271E</code></div>
+        <div><i style="background:#1F3B2E"></i><span>Verde profundo</span><code>#1F3B2E</code></div>
+        <div><i style="background:#2B4D3C"></i><span>Verde 700</span><code>#2B4D3C</code></div>
+        <div><i style="background:#6B7F62"></i><span>Sálvia</span><code>#6B7F62</code></div>
+        <div><i style="background:#D9C9B1"></i><span>Areia</span><code>#D9C9B1</code></div>
+        <div><i style="background:#9B7B5A"></i><span>Terra</span><code>#9B7B5A</code></div>
+        <div><i style="background:#F5F0E8"></i><span>Creme</span><code>#F5F0E8</code></div>
+        <div><i style="background:#2E2E2E"></i><span>Grafite</span><code>#2E2E2E</code></div>
+      </div>
+    </div>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Estados</h3><code>--o-ok · --o-warn · --o-err · --o-info</code></div>
+        <div class="v-sw">
+          <div><i style="background:var(--o-ok-bg);border-bottom:4px solid var(--o-ok)"></i><span>Sucesso</span><code>ok</code></div>
+          <div><i style="background:var(--o-warn-bg);border-bottom:4px solid var(--o-warn)"></i><span>Atenção</span><code>warn</code></div>
+          <div><i style="background:var(--o-err-bg);border-bottom:4px solid var(--o-err)"></i><span>Erro</span><code>err</code></div>
+          <div><i style="background:var(--o-info-bg);border-bottom:4px solid var(--o-info)"></i><span>Informação</span><code>info</code></div>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Gráficos (ordem fixa)</h3><code>--o-c1 … --o-c6</code></div>
+        <div class="v-sw">
+          <div><i style="background:var(--o-c1)"></i><span>Série 1</span><code>c1</code></div>
+          <div><i style="background:var(--o-c2)"></i><span>Série 2</span><code>c2</code></div>
+          <div><i style="background:var(--o-c3)"></i><span>Série 3</span><code>c3</code></div>
+          <div><i style="background:var(--o-c4)"></i><span>Série 4</span><code>c4</code></div>
+        </div>
+      </div>
+    </div>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Tipografia</h3><code>Montserrat (títulos) · Lato (texto)</code></div>
+        <div class="v-type">
+          <code>o-eyebrow</code><span class="o-eyebrow">Licenciamento ambiental</span>
+          <code>o-h1 · 36</code><span class="o-h1">Painel executivo</span>
+          <code>o-h2 · 28</code><span class="o-h2">Fila de prospecção</span>
+          <code>o-h3 · 18</code><span class="o-h3">Autos de infração</span>
+          <code>texto · 16</code><span>Notificação publicada no diário do município.</span>
+          <code>o-small · 13</code><span class="o-small o-muted">Coleta de 01/12/2026 às 06:14</span>
+          <code>o-num</code><span class="o-num" style="font:700 1.2rem var(--o-font-title)">R$ 1.234.567,89</span>
+          <code>o-mono</code><span class="o-mono">12.345.678/0001-00</span>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Espaço, raio e sombra</h3><code>--o-s1…s12 · --o-r-* · --o-sh-*</code></div>
+        <div class="o-row" style="align-items:flex-end;gap:10px">
+          <div style="width:4px;height:4px;background:var(--o-accent)"></div><div style="width:8px;height:8px;background:var(--o-accent)"></div><div style="width:12px;height:12px;background:var(--o-accent)"></div><div style="width:16px;height:16px;background:var(--o-accent)"></div><div style="width:24px;height:24px;background:var(--o-accent)"></div><div style="width:32px;height:32px;background:var(--o-accent)"></div><div style="width:48px;height:48px;background:var(--o-accent)"></div>
+          <span class="o-xs o-faint">4 · 8 · 12 · 16 · 24 · 32 · 48</span>
+        </div>
+        <div class="o-row" style="gap:14px">
+          <div class="o-card o-card-pad o-small" style="border-radius:var(--o-r-sm);box-shadow:var(--o-sh-1)">r-sm · sh-1</div>
+          <div class="o-card o-card-pad o-small" style="border-radius:var(--o-r-lg);box-shadow:var(--o-sh-2)">r-lg · sh-2</div>
+          <div class="o-card o-card-pad o-small" style="border-radius:var(--o-r-xl);box-shadow:var(--o-sh-3)">r-xl · sh-3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. BOTÕES ================= -->
+  <section class="v-sec" id="s2">
+    <header><span class="v-num">02 · BOTÕES</span><h2 class="o-h2">Botões e ações</h2><p>Um primário por tela. Ação destrutiva sempre em vermelho e com confirmação. Estados de carregando e desabilitado incluídos.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Variantes</h3><code>o-btn o-btn-primary | secondary | ghost | accent | danger</code></div>
+        <div class="o-row">
+          <button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-plus"/></svg>Registrar contato</button>
+          <button class="o-btn o-btn-secondary"><svg class="o-ic"><use href="#i-download"/></svg>Exportar CSV</button>
+          <button class="o-btn o-btn-ghost">Cancelar</button>
+          <button class="o-btn o-btn-accent"><svg class="o-ic"><use href="#i-file"/></svg>Gerar proposta</button>
+          <button class="o-btn o-btn-danger"><svg class="o-ic"><use href="#i-trash"/></svg>Excluir</button>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Tamanhos e estados</h3><code>o-btn-sm | o-btn-lg | o-btn-icon | o-btn-loading | disabled</code></div>
+        <div class="o-row">
+          <button class="o-btn o-btn-primary o-btn-sm">Pequeno</button>
+          <button class="o-btn o-btn-primary">Padrão</button>
+          <button class="o-btn o-btn-primary o-btn-lg">Grande</button>
+          <button class="o-btn o-btn-secondary o-btn-icon" aria-label="Filtrar"><svg class="o-ic"><use href="#i-filter"/></svg></button>
+          <button class="o-btn o-btn-primary o-btn-loading">Salvando</button>
+          <button class="o-btn o-btn-secondary o-btn-loading">Salvando</button>
+          <button class="o-btn o-btn-primary" disabled>Desabilitado</button>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Grupo segmentado (troca de visão)</h3><code>o-seg</code></div>
+        <div class="o-row">
+          <div class="o-seg" role="group" aria-label="Visão"><button aria-pressed="true">Todas <span class="o-count">1.248</span></button><button aria-pressed="false">Alta <span class="o-count">87</span></button><button aria-pressed="false">Média <span class="o-count">214</span></button><button aria-pressed="false">Baixa <span class="o-count">947</span></button></div>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Atalho de teclado</h3><code>o-kbd</code></div>
+        <div class="o-row"><button class="o-btn o-btn-secondary">Buscar <span class="o-kbd">/</span></button><button class="o-btn o-btn-secondary">Próxima empresa <span class="o-kbd">J</span></button><button class="o-btn o-btn-secondary">Aprovar <span class="o-kbd">A</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. SELOS ================= -->
+  <section class="v-sec" id="s3">
+    <header><span class="v-num">03 · SELOS</span><h2 class="o-h2">Selos de chance, etapa, prova e órgão</h2><p>A chance não depende só de cor: tem barrinhas (3, 2, 1) para leitura em preto e branco e por daltônicos. O selo de prova separa FATO, INDÍCIO e HIPÓTESE.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Chance de licenciamento</h3><code>o-chance o-chance-alta | media | baixa | fora</code></div>
+        <div class="o-row">
+          <span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span>
+          <span class="o-chance o-chance-media"><i><b></b><b></b><b></b></i>Média</span>
+          <span class="o-chance o-chance-baixa"><i><b></b><b></b><b></b></i>Baixa</span>
+          <span class="o-chance o-chance-fora">Fora</span>
+        </div>
+        <p class="o-small o-muted" style="margin:0">"Fora" (CNPJ baixado, órgão público) nunca sobe no painel; o selo existe só para a triagem interna.</p>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Etapa do funil</h3><code>o-stage o-stage-novo | contatado | respondeu | reuniao | proposta | cliente | perdido | naocontatar</code></div>
+        <div class="o-row" style="gap:16px">
+          <span class="o-stage o-stage-novo">Novo</span><span class="o-stage o-stage-contatado">Contatado</span><span class="o-stage o-stage-respondeu">Respondeu</span><span class="o-stage o-stage-reuniao">Reunião</span><span class="o-stage o-stage-proposta">Proposta</span><span class="o-stage o-stage-cliente">Cliente</span><span class="o-stage o-stage-perdido">Sem interesse</span><span class="o-stage o-stage-naocontatar">Não contatar</span>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Nível de prova</h3><code>o-proof o-proof-fato | indicio | hipotese</code></div>
+        <div class="o-row"><span class="o-proof o-proof-fato">✓ Fato</span><span class="o-proof o-proof-indicio">Indício</span><span class="o-proof o-proof-hipotese">Hipótese</span></div>
+        <p class="o-small o-muted" style="margin:0">Fato = documento oficial com link. Indício = cruzamento de dados. Hipótese = leitura nossa, sem documento.</p>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Órgão e status</h3><code>o-org-* · o-badge-ok | warn | err | info | outline</code></div>
+        <div class="o-row"><span class="o-org o-org-ibama">IBAMA</span><span class="o-org o-org-inea">INEA</span><span class="o-org o-org-pref">PREF.</span><span class="o-org">DOU</span></div>
+        <div class="o-row"><span class="o-badge o-badge-ok o-badge-dot">CNPJ ativo</span><span class="o-badge o-badge-warn o-badge-dot">Licença vence em 45 dias</span><span class="o-badge o-badge-err o-badge-dot">Embargo</span><span class="o-badge o-badge-info">Novo</span><span class="o-badge o-badge-outline">MEI</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. KPIs ================= -->
+  <section class="v-sec" id="s4">
+    <header><span class="v-num">04 · INDICADORES</span><h2 class="o-h2">Cartões de indicador (KPI)</h2><p>Valor grande, variação colorida, minigráfico e, no rodapé, a fonte e a data da coleta. Número sem fonte não entra.</p></header>
+    <div class="o-kpis">
+      <div class="o-kpi"><div class="o-kpi-lbl">Autos no RJ · 12 meses</div><div class="o-kpi-val">3.412</div><div class="o-kpi-meta"><span class="o-delta o-delta-up">▲ 8,4%</span>vs. 12 meses anteriores</div><svg class="o-spark" viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0.0,33.0 L20.0,26.2 L40.0,29.4 L60.0,18.2 L80.0,15.4 L100.0,20.9 L120.0,23.5 L140.0,12.9 L160.0,8.6 L180.0,16.9 L200.0,12.2 L220.0,5.0 L220,36 L0,36 Z"/><path class="l" d="M0.0,33.0 L20.0,26.2 L40.0,29.4 L60.0,18.2 L80.0,15.4 L100.0,20.9 L120.0,23.5 L140.0,12.9 L160.0,8.6 L180.0,16.9 L200.0,12.2 L220.0,5.0" vector-effect="non-scaling-stroke"/></svg><div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-link"/></svg>IBAMA dados abertos · coleta 01/12/2026</div></div>
+      <div class="o-kpi"><div class="o-kpi-lbl">Notificações INEA · 90 dias</div><div class="o-kpi-val">1.106</div><div class="o-kpi-meta"><span class="o-delta o-delta-down">▼ 3,0%</span>vs. 90 dias anteriores</div><svg class="o-spark" viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0.0,26.7 L20.0,33.0 L40.0,18.3 L60.0,12.7 L80.0,20.4 L100.0,5.0 L120.0,8.5 L140.0,14.1 L160.0,19.7 L180.0,25.3 L200.0,28.1 L220.0,30.9 L220,36 L0,36 Z"/><path class="l" d="M0.0,26.7 L20.0,33.0 L40.0,18.3 L60.0,12.7 L80.0,20.4 L100.0,5.0 L120.0,8.5 L140.0,14.1 L160.0,19.7 L180.0,25.3 L200.0,28.1 L220.0,30.9" vector-effect="non-scaling-stroke"/></svg><div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-link"/></svg>Diário Eletrônico INEA · coleta 01/12/2026</div></div>
+      <div class="o-kpi"><div class="o-kpi-lbl">Meta de contatos · dezembro</div><div class="o-kpi-val">42<small>/ 60</small></div><div class="o-kpi-meta">70% da meta · faltam 18</div><div class="o-progress"><i style="width:70%"></i></div><div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-clock"/></svg>Registro interno de contatos</div></div>
+      <div class="o-kpi"><div class="o-kpi-lbl">Conversão em cliente</div><div class="o-row" style="gap:14px"><div class="o-donut" style="--p:7" data-v="7%"></div><div class="o-stack" style="gap:2px"><span class="o-small"><b>3</b> clientes</span><span class="o-small o-muted">de 42 contatadas</span></div></div><div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-clock"/></svg>Registro interno · 01/12/2026</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 5. GRÁFICOS ================= -->
+  <section class="v-sec" id="s5">
+    <header><span class="v-num">05 · GRÁFICOS</span><h2 class="o-h2">Gráficos e funil de vendas</h2><p>SVG puro, sem biblioteca externa: carrega rápido no celular e sai nítido no PDF. Cores na ordem fixa c1, c2, c3.</p></header>
+    <div class="v-grid v-g2">
+      <div class="o-card">
+        <div class="o-card-hd"><div><h3 class="o-h4">Autuações por mês</h3><span class="o-xs o-faint">RJ · 12 meses</span></div><div class="o-legend"><span><i></i>IBAMA</span><span><i style="background:var(--o-c2)"></i>INEA</span></div></div>
+        <div class="o-card-bd"><svg class="o-chart" viewBox="0 0 560 220" role="img" aria-label="Autuações por mês, IBAMA e INEA"><g class="grid"><line x1="34" x2="560" y1="196.0" y2="196.0"/><text x="28" y="199.0" text-anchor="end">0</text><line x1="34" x2="560" y1="149.5" y2="149.5"/><text x="28" y="152.5" text-anchor="end">100</text><line x1="34" x2="560" y1="103.0" y2="103.0"/><text x="28" y="106.0" text-anchor="end">200</text><line x1="34" x2="560" y1="56.5" y2="56.5"/><text x="28" y="59.5" text-anchor="end">300</text><line x1="34" x2="560" y1="10.0" y2="10.0"/><text x="28" y="13.0" text-anchor="end">400</text></g><rect class="bar" x="41.0" y="97.4" width="14.0" height="98.6" rx="2"><title>dez: IBAMA 212</title></rect><rect class="bar b2" x="57.0" y="140.2" width="14.0" height="55.8" rx="2"><title>dez: INEA 120</title></rect><rect class="bar" x="84.8" y="80.7" width="14.0" height="115.3" rx="2"><title>jan: IBAMA 248</title></rect><rect class="bar b2" x="100.9" y="150.4" width="14.0" height="45.6" rx="2"><title>jan: INEA 98</title></rect><rect class="bar" x="128.7" y="88.6" width="14.0" height="107.4" rx="2"><title>fev: IBAMA 231</title></rect><rect class="bar b2" x="144.7" y="135.1" width="14.0" height="60.9" rx="2"><title>fev: INEA 131</title></rect><rect class="bar" x="172.5" y="61.2" width="14.0" height="134.8" rx="2"><title>mar: IBAMA 290</title></rect><rect class="bar b2" x="188.5" y="130.9" width="14.0" height="65.1" rx="2"><title>mar: INEA 140</title></rect><rect class="bar" x="216.3" y="54.2" width="14.0" height="141.8" rx="2"><title>abr: IBAMA 305</title></rect><rect class="bar b2" x="232.4" y="141.1" width="14.0" height="54.9" rx="2"><title>abr: INEA 118</title></rect><rect class="bar" x="260.2" y="67.7" width="14.0" height="128.3" rx="2"><title>mai: IBAMA 276</title></rect><rect class="bar b2" x="276.2" y="125.3" width="14.0" height="70.7" rx="2"><title>mai: INEA 152</title></rect><rect class="bar" x="304.0" y="74.2" width="14.0" height="121.8" rx="2"><title>jun: IBAMA 262</title></rect><rect class="bar b2" x="320.0" y="121.6" width="14.0" height="74.4" rx="2"><title>jun: INEA 160</title></rect><rect class="bar" x="347.8" y="48.1" width="14.0" height="147.9" rx="2"><title>jul: IBAMA 318</title></rect><rect class="bar b2" x="363.9" y="126.7" width="14.0" height="69.3" rx="2"><title>jul: INEA 149</title></rect><rect class="bar" x="391.7" y="37.4" width="14.0" height="158.6" rx="2"><title>ago: IBAMA 341</title></rect><rect class="bar b2" x="407.7" y="116.5" width="14.0" height="79.5" rx="2"><title>ago: INEA 171</title></rect><rect class="bar" x="435.5" y="57.9" width="14.0" height="138.1" rx="2"><title>set: IBAMA 297</title></rect><rect class="bar b2" x="451.5" y="118.8" width="14.0" height="77.2" rx="2"><title>set: INEA 166</title></rect><rect class="bar" x="479.3" y="46.3" width="14.0" height="149.7" rx="2"><title>out: IBAMA 322</title></rect><rect class="bar b2" x="495.4" y="122.5" width="14.0" height="73.5" rx="2"><title>out: INEA 158</title></rect><rect class="bar" x="523.2" y="28.6" width="14.0" height="167.4" rx="2"><title>nov: IBAMA 360</title></rect><rect class="bar b2" x="539.2" y="110.4" width="14.0" height="85.6" rx="2"><title>nov: INEA 184</title></rect><text class="lbl" x="530.2" y="23.6" text-anchor="middle">360</text><g class="axis"><text x="55.9" y="214" text-anchor="middle">dez</text><text x="99.8" y="214" text-anchor="middle">jan</text><text x="143.6" y="214" text-anchor="middle">fev</text><text x="187.4" y="214" text-anchor="middle">mar</text><text x="231.2" y="214" text-anchor="middle">abr</text><text x="275.1" y="214" text-anchor="middle">mai</text><text x="318.9" y="214" text-anchor="middle">jun</text><text x="362.8" y="214" text-anchor="middle">jul</text><text x="406.6" y="214" text-anchor="middle">ago</text><text x="450.4" y="214" text-anchor="middle">set</text><text x="494.3" y="214" text-anchor="middle">out</text><text x="538.1" y="214" text-anchor="middle">nov</text></g></svg></div>
+        <div class="o-card-ft">Fonte: IBAMA dados abertos e Diário Eletrônico INEA · coleta 01/12/2026 · <span class="v-fake">fictício</span></div>
+      </div>
+      <div class="o-card">
+        <div class="o-card-hd"><div><h3 class="o-h4">Empresas novas no radar</h3><span class="o-xs o-faint">por semana</span></div><div class="o-legend"><span><i></i>Novas</span><span><i class="dash"></i>Média 8 semanas</span></div></div>
+        <div class="o-card-bd"><svg class="o-chart" viewBox="0 0 560 220" role="img" aria-label="Empresas novas por semana"><g class="grid"><line x1="30" x2="560" y1="196.0" y2="196.0"/><text x="24" y="199.0" text-anchor="end">0</text><line x1="30" x2="560" y1="135.3" y2="135.3"/><text x="24" y="138.3" text-anchor="end">8</text><line x1="30" x2="560" y1="74.7" y2="74.7"/><text x="24" y="77.7" text-anchor="end">16</text><line x1="30" x2="560" y1="14.0" y2="14.0"/><text x="24" y="17.0" text-anchor="end">24</text></g><path class="area" d="M30.0,150.5 L77.3,127.8 L124.5,142.9 L171.8,105.0 L219.1,120.2 L266.4,89.8 L313.6,112.6 L360.9,74.7 L408.2,97.4 L455.5,59.5 L502.7,82.2 L550.0,36.8 L550.0,196 L30,196 Z"/><path class="line l2" d="M30.0,135.3 L77.3,131.5 L124.5,130.0 L171.8,126.2 L219.1,123.2 L266.4,117.1 L313.6,112.6 L360.9,105.8 L408.2,102.0 L455.5,92.9 L502.7,89.8 L550.0,77.7"/><path class="line" d="M30.0,150.5 L77.3,127.8 L124.5,142.9 L171.8,105.0 L219.1,120.2 L266.4,89.8 L313.6,112.6 L360.9,74.7 L408.2,97.4 L455.5,59.5 L502.7,82.2 L550.0,36.8"/><circle class="pt" cx="30.0" cy="150.5" r="3"/><circle class="pt" cx="77.3" cy="127.8" r="3"/><circle class="pt" cx="124.5" cy="142.9" r="3"/><circle class="pt" cx="171.8" cy="105.0" r="3"/><circle class="pt" cx="219.1" cy="120.2" r="3"/><circle class="pt" cx="266.4" cy="89.8" r="3"/><circle class="pt" cx="313.6" cy="112.6" r="3"/><circle class="pt" cx="360.9" cy="74.7" r="3"/><circle class="pt" cx="408.2" cy="97.4" r="3"/><circle class="pt" cx="455.5" cy="59.5" r="3"/><circle class="pt" cx="502.7" cy="82.2" r="3"/><circle class="pt" cx="550.0" cy="36.8" r="3"/><text class="lbl" x="546.0" y="27.8" text-anchor="end">21 nesta semana</text><g class="axis"><text x="30.0" y="214" text-anchor="middle">S37</text><text x="124.5" y="214" text-anchor="middle">S39</text><text x="219.1" y="214" text-anchor="middle">S41</text><text x="313.6" y="214" text-anchor="middle">S43</text><text x="408.2" y="214" text-anchor="middle">S45</text><text x="502.7" y="214" text-anchor="middle">S47</text></g></svg></div>
+        <div class="o-card-ft">Fonte: base interna do Radar · <span class="v-fake">fictício</span></div>
+      </div>
+      <div class="o-card">
+        <div class="o-card-hd"><h3 class="o-h4">Funil de vendas · últimos 90 dias</h3><span class="o-badge o-badge-outline">conversão total 1,1%</span></div>
+        <div class="o-card-bd">
+          <div class="o-funnel">
+            <div class="o-funnel-row"><div class="o-funnel-lbl">No radar<small>Alta + Média</small></div><div class="o-funnel-bar"><i style="width:100%">301</i></div><div class="o-funnel-conv">100%</div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Aprovadas<small>após conferência</small></div><div class="o-funnel-bar"><i style="width:52%">157</i></div><div class="o-funnel-conv">52%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Contatadas</div><div class="o-funnel-bar"><i style="width:28%">42</i></div><div class="o-funnel-conv">27%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Responderam</div><div class="o-funnel-bar"><i style="width:16%">8</i></div><div class="o-funnel-conv">19%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Proposta</div><div class="o-funnel-bar"><i style="width:12%">5</i></div><div class="o-funnel-conv">63%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Cliente</div><div class="o-funnel-bar"><i style="width:10%">3</i></div><div class="o-funnel-conv">60%<small>do anterior</small></div></div>
+          </div>
+        </div>
+        <div class="o-card-ft">Maior perda: entre aprovadas e contatadas (73%). Ação sugerida: ligar antes de mandar e-mail. · <span class="v-fake">fictício</span></div>
+      </div>
+      <div class="o-card">
+        <div class="o-card-hd"><h3 class="o-h4">Municípios com mais autuações</h3><a class="o-small" href="#s5" style="color:var(--o-primary);font-weight:700;text-decoration:none">Ver todos →</a></div>
+        <div class="o-card-bd">
+          <div class="o-hbar"><span>Campos dos Goytacazes</span><div class="o-hbar-t"><i style="width:100%"></i></div><span class="o-hbar-v">318</span></div>
+          <div class="o-hbar"><span>Macaé</span><div class="o-hbar-t"><i style="width:82%"></i></div><span class="o-hbar-v">261</span></div>
+          <div class="o-hbar"><span>Itaguaí</span><div class="o-hbar-t"><i style="width:64%"></i></div><span class="o-hbar-v">204</span></div>
+          <div class="o-hbar"><span>Duque de Caxias</span><div class="o-hbar-t"><i style="width:51%"></i></div><span class="o-hbar-v">162</span></div>
+          <div class="o-hbar"><span>Nova Iguaçu</span><div class="o-hbar-t"><i style="width:40%"></i></div><span class="o-hbar-v">127</span></div>
+          <div class="o-hbar"><span>Petrópolis</span><div class="o-hbar-t"><i style="width:29%"></i></div><span class="o-hbar-v">93</span></div>
+        </div>
+        <div class="o-card-ft">Fonte: IBAMA dados abertos · <span class="v-fake">fictício</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. FILTROS ================= -->
+  <section class="v-sec" id="s6">
+    <header><span class="v-num">06 · FILTROS E CAMPOS</span><h2 class="o-h2">Barra de filtros e formulários</h2><p>Filtros ativos viram chips removíveis, para a pessoa sempre saber o que está vendo. Validação com mensagem embaixo do campo.</p></header>
+    <div class="o-filterbar">
+      <div class="o-field"><span class="o-label">Busca</span><label class="o-input-ic"><svg class="o-ic"><use href="#i-search"/></svg><input class="o-input" placeholder="CNPJ, razão social ou nº do auto"></label></div>
+      <div class="o-field"><span class="o-label">Chance</span><select class="o-select"><option>Alta e Média</option><option>Só Alta</option><option>Todas</option></select></div>
+      <div class="o-field"><span class="o-label">Órgão</span><select class="o-select"><option>Todos</option><option>IBAMA</option><option>INEA</option><option>Prefeituras</option></select></div>
+      <div class="o-field"><span class="o-label">Município</span><select class="o-select"><option>Todos (92)</option><option>Itaguaí</option><option>Macaé</option></select></div>
+      <div class="o-field"><span class="o-label">Período</span><select class="o-select"><option>Últimos 90 dias</option><option>12 meses</option></select></div>
+      <button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-filter"/></svg>Aplicar</button>
+    </div>
+    <div class="o-row" style="justify-content:space-between">
+      <div class="o-chips"><span class="o-small o-muted" style="margin-right:4px"><b class="o-num" style="color:var(--o-text)">301</b> resultados ·</span><span class="o-chip"><b>Chance:</b> Alta e Média <button aria-label="Remover">×</button></span><span class="o-chip"><b>Órgão:</b> INEA <button aria-label="Remover">×</button></span><span class="o-chip"><b>Período:</b> 90 dias <button aria-label="Remover">×</button></span><span class="o-chip o-chip-add">+ filtro</span></div>
+      <div class="o-row"><button class="o-btn o-btn-ghost o-btn-sm">Limpar tudo</button><button class="o-btn o-btn-secondary o-btn-sm"><svg class="o-ic"><use href="#i-star"/></svg>Salvar visão</button></div>
+    </div>
+    <div class="v-grid v-g3">
+      <div class="v-demo">
+        <div class="o-field"><label class="o-label" for="f1">Razão social</label><input id="f1" class="o-input" value="Exemplo Logística Portuária Ltda"><span class="o-hint">Como aparece na Receita Federal.</span></div>
+        <div class="o-field o-field-err"><label class="o-label" for="f2">CNPJ</label><input id="f2" class="o-input o-mono" value="12.345.678/0001-00"><span class="o-hint">Dígito verificador não confere. Confira o número antes de salvar.</span></div>
+        <div class="o-field o-field-ok"><label class="o-label" for="f3">E-mail de contato</label><input id="f3" class="o-input" value="contato@example.com"></div>
+      </div>
+      <div class="v-demo">
+        <div class="o-field"><label class="o-label" for="f4">Canal do contato</label><select id="f4" class="o-select"><option>Ligação</option><option>E-mail</option><option>WhatsApp (com autorização registrada)</option></select></div>
+        <div class="o-field"><label class="o-label" for="f5">Anotação</label><textarea id="f5" class="o-textarea" placeholder="O que foi conversado, próximo passo, quem atendeu…"></textarea></div>
+      </div>
+      <div class="v-demo">
+        <span class="o-label">Opções</span>
+        <label class="o-check"><input type="checkbox" checked>Somente com telefone</label>
+        <label class="o-check"><input type="checkbox">Incluir MEI</label>
+        <label class="o-check"><input type="radio" name="r1" checked>Mais novos primeiro</label>
+        <label class="o-check"><input type="radio" name="r1">Maior valor primeiro</label>
+        <hr class="o-divider">
+        <label class="o-switch"><input type="checkbox" checked>Aviso por e-mail de empresas novas</label>
+        <label class="o-switch"><input type="checkbox">Mostrar empresas "Fora"</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. TABELA ================= -->
+  <section class="v-sec" id="s7">
+    <header><span class="v-num">07 · TABELA DENSA</span><h2 class="o-h2">Tabela de autos de infração</h2><p>Cabeçalho fixo ao rolar, números alinhados à direita com algarismos de mesma largura, CNPJ em fonte monoespaçada, ordenação visível. No celular (menos de 720px) cada linha vira um cartão: diminua a janela para ver.</p></header>
+    <div class="o-table-wrap">
+      <div class="o-table-tools">
+        <div class="o-tabs" style="border:0"><button class="o-tab" aria-selected="true">Autos <span class="o-count">3.412</span></button><button class="o-tab" aria-selected="false">Embargos <span class="o-count">288</span></button><button class="o-tab" aria-selected="false">Notificações <span class="o-count">1.106</span></button></div>
+        <div class="o-row"><label class="o-input-ic" style="width:220px"><svg class="o-ic"><use href="#i-search"/></svg><input class="o-input" style="height:32px" placeholder="Filtrar nesta tabela"></label><button class="o-btn o-btn-secondary o-btn-sm"><svg class="o-ic"><use href="#i-columns"/></svg>Colunas</button><button class="o-btn o-btn-secondary o-btn-sm"><svg class="o-ic"><use href="#i-download"/></svg>CSV</button></div>
+      </div>
+      <div class="o-table-scroll" style="max-height:380px">
+        <table class="o-table o-table-stack">
+          <thead><tr><th><button>Nº do auto <span class="o-sort">↕</span></button></th><th aria-sort="descending"><button>Data <span class="o-sort">↓</span></button></th><th>Autuado</th><th>Enquadramento</th><th>Município</th><th class="r"><button>Valor <span class="o-sort">↕</span></button></th><th>Situação</th><th>Prova</th></tr></thead>
+          <tbody><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009871</span></td><td data-l="Data" class="o-num">27/11/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Exemplo Logística Portuária Ltda</div><div class="o-cell-sub o-mono">12.345.678/0001-00</div></td><td data-l="Enquadramento">Operar sem licença</td><td data-l="Município">Itaguaí</td><td class="r" data-l="Valor"><span class="o-money">R$ 250.000</span></td><td data-l="Situação"><span class="o-badge o-badge-err o-badge-dot">Embargo</span></td><td data-l="Prova"><span class="o-proof o-proof-fato">Fato</span></td></tr><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009865</span></td><td data-l="Data" class="o-num">25/11/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Cerâmica Modelo do Norte Ltda</div><div class="o-cell-sub o-mono">98.765.432/0001-00</div></td><td data-l="Enquadramento">Poluição atmosférica</td><td data-l="Município">Campos dos Goytacazes</td><td class="r" data-l="Valor"><span class="o-money">R$ 88.000</span></td><td data-l="Situação"><span class="o-badge o-badge-warn o-badge-dot">Prazo de defesa</span></td><td data-l="Prova"><span class="o-proof o-proof-fato">Fato</span></td></tr><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009850</span></td><td data-l="Data" class="o-num">21/11/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Pedreira Demonstração S.A.</div><div class="o-cell-sub o-mono">45.123.987/0001-00</div></td><td data-l="Enquadramento">Descumprir condicionante</td><td data-l="Município">Nova Iguaçu</td><td class="r" data-l="Valor"><span class="o-money">R$ 35.200</span></td><td data-l="Situação"><span class="o-badge o-badge-info o-badge-dot">Em análise</span></td><td data-l="Prova"><span class="o-proof o-proof-fato">Fato</span></td></tr><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009841</span></td><td data-l="Data" class="o-num">18/11/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Exemplo Logística Portuária Ltda</div><div class="o-cell-sub o-mono">12.345.678/0001-00</div></td><td data-l="Enquadramento">Operar sem licença</td><td data-l="Município">Itaguaí</td><td class="r" data-l="Valor"><span class="o-money">R$ 140.000</span></td><td data-l="Situação"><span class="o-badge o-badge-warn o-badge-dot">Prazo de defesa</span></td><td data-l="Prova"><span class="o-proof o-proof-fato">Fato</span></td></tr><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009822</span></td><td data-l="Data" class="o-num">12/11/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Posto Fictício Serra Verde Ltda</div><div class="o-cell-sub o-mono">31.415.926/0001-00</div></td><td data-l="Enquadramento">Armazenar combustível irregular</td><td data-l="Município">Petrópolis</td><td class="r" data-l="Valor"><span class="o-money">R$ 12.000</span></td><td data-l="Situação"><span class="o-badge o-badge-ok o-badge-dot">Defesa protocolada</span></td><td data-l="Prova"><span class="o-proof o-proof-fato">Fato</span></td></tr><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009807</span></td><td data-l="Data" class="o-num">06/11/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Laticínio Teste Rio Ltda</div><div class="o-cell-sub o-mono">27.182.818/0001-00</div></td><td data-l="Enquadramento">Lançar efluente sem tratamento</td><td data-l="Município">Resende</td><td class="r" data-l="Valor"><span class="o-money">R$ 54.000</span></td><td data-l="Situação"><span class="o-badge o-badge-info o-badge-dot">Em análise</span></td><td data-l="Prova"><span class="o-proof o-proof-indicio">Indício</span></td></tr><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009799</span></td><td data-l="Data" class="o-num">02/11/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Transportadora Amostra Ltda</div><div class="o-cell-sub o-mono">16.180.339/0001-00</div></td><td data-l="Enquadramento">Transportar produto perigoso</td><td data-l="Município">Duque de Caxias</td><td class="r" data-l="Valor"><span class="o-money">R$ 70.000</span></td><td data-l="Situação"><span class="o-badge o-badge-err o-badge-dot">Inscrito em dívida</span></td><td data-l="Prova"><span class="o-proof o-proof-fato">Fato</span></td></tr><tr><td class="m-full"><span class="o-mono" style="font-weight:700">EX-0009788</span></td><td data-l="Data" class="o-num">29/10/2026</td><td class="m-full" data-l="Autuado"><div class="o-cell-main">Areal Hipotético ME</div><div class="o-cell-sub o-mono">14.142.135/0001-00</div></td><td data-l="Enquadramento">Extração mineral sem licença</td><td data-l="Município">Macaé</td><td class="r" data-l="Valor"><span class="o-money">R$ 22.500</span></td><td data-l="Situação"><span class="o-badge o-badge-info o-badge-dot">Em análise</span></td><td data-l="Prova"><span class="o-proof o-proof-indicio">Indício</span></td></tr></tbody>
+        </table>
+      </div>
+      <div class="o-table-ft"><span>Soma dos valores das multas na página: <b class="o-num" style="color:var(--o-text)">R$ 671.900</b> <span class="o-faint">(valor de multa, não é dano)</span></span><div class="o-pager"><button>‹</button><button aria-current="page">1</button><button>2</button><span class="o-faint">…</span><button>342</button><button>›</button></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 8. FICHA ================= -->
+  <section class="v-sec" id="s8">
+    <header><span class="v-num">08 · FICHA DA EMPRESA</span><h2 class="o-h2">Ficha (dossiê) com motivo da nota, contatos e histórico</h2><p>Tudo o que se sabe da empresa numa tela: por que ela está com chance Alta (pontos somados), de onde veio cada dado e o que já foi feito.</p></header>
+    <article class="o-dossier">
+      <div class="o-dossier-hd">
+        <span class="o-avatar">EL</span>
+        <div class="o-stack" style="gap:6px">
+          <div class="o-row"><h3 class="o-h3" style="font-size:1.3rem">Exemplo Logística Portuária Ltda</h3><span class="v-fake">fictício</span></div>
+          <div class="o-row o-small o-muted" style="gap:12px"><span class="o-mono">12.345.678/0001-00</span><span>·</span><span>Itaguaí/RJ</span><span>·</span><span>CNAE 5211-7/01 Armazéns gerais</span></div>
+          <div class="o-row"><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta · 86 pts</span><span class="o-badge o-badge-ok o-badge-dot">CNPJ ativo</span><span class="o-badge o-badge-err o-badge-dot">Embargo vigente</span><span class="o-stage o-stage-novo" style="margin-left:4px">Novo</span></div>
+        </div>
+        <div class="o-row"><button class="o-btn o-btn-secondary"><svg class="o-ic"><use href="#i-phone"/></svg>Ligar</button><button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-plus"/></svg>Registrar contato</button></div>
+      </div>
+      <div class="o-dossier-tabs o-tabs" style="border-bottom:1px solid var(--o-border)" data-tabs>
+        <button class="o-tab" aria-selected="true" data-tab="t-resumo">Resumo</button>
+        <button class="o-tab" aria-selected="false" data-tab="t-autos">Autos <span class="o-count">4</span></button>
+        <button class="o-tab" aria-selected="false" data-tab="t-hist">Histórico <span class="o-count">5</span></button>
+        <button class="o-tab" aria-selected="false" data-tab="t-fontes">Fontes <span class="o-count">3</span></button>
+      </div>
+      <div class="o-dossier-bd">
+        <div class="o-dossier-main">
+          <div data-pane="t-resumo">
+            <div class="o-section-t"><h4 class="o-h4">Por que Alta</h4><span class="o-xs o-faint">pontos de exemplo · soma 86</span></div>
+            <ul class="o-reason">
+              <li><span class="o-proof o-proof-fato">Fato</span><span>Embargo do IBAMA vigente na área do armazém</span><span class="pts">+30</span></li>
+              <li><span class="o-proof o-proof-fato">Fato</span><span>2 autos nos últimos 12 meses por operar sem licença</span><span class="pts">+25</span></li>
+              <li><span class="o-proof o-proof-fato">Fato</span><span>Notificação do INEA no Diário Eletrônico há 21 dias</span><span class="pts">+15</span></li>
+              <li><span class="o-proof o-proof-indicio">Indício</span><span>Licença de operação não localizada no portal do INEA</span><span class="pts">+16</span></li>
+              <li><span class="o-proof o-proof-hipotese">Hipótese</span><span>Ampliação recente do pátio (imagem de satélite); não conta ponto</span><span class="pts neg">0</span></li>
+            </ul>
+          </div>
+          <div data-pane="t-resumo">
+            <div class="o-section-t"><h4 class="o-h4">Dados cadastrais</h4><span class="o-source-inline"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-link"/></svg>Receita Federal · 01/12/2026</span></div>
+            <dl class="o-dl">
+              <div><dt>Situação</dt><dd>Ativa desde 14/03/2011</dd></div>
+              <div><dt>Porte</dt><dd>Demais (não MEI)</dd></div>
+              <div><dt>Capital social</dt><dd class="o-num">R$ 2.500.000,00</dd></div>
+              <div><dt>Sócio-administrador</dt><dd>Nome Exemplo · CPF •••.456.789-••</dd></div>
+              <div><dt>Endereço</dt><dd>Rua Fictícia, 100 · Itaguaí/RJ</dd></div>
+              <div><dt>Atividade</dt><dd>Armazéns gerais (5211-7/01)</dd></div>
+            </dl>
+          </div>
+          <div data-pane="t-hist" hidden><ol class="o-timeline"><li class="o-tl o-tl-next"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-clock"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Ligar de novo</span><span class="o-tl-when">05/12/2026</span></div><div class="o-tl-body">Prazo combinado com o gerente. Levar resumo dos 2 autos.</div></div></li><li class="o-tl o-tl-ok"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-check"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Respondeu por e-mail</span><span class="o-tl-when">28/11/2026 15:42</span></div><div class="o-tl-body">Pediu proposta para regularizar a licença de operação.</div><div class="o-tl-note">“Podem mandar orçamento para LO corretiva e defesa do auto de 27/11.”</div></div></li><li class="o-tl o-tl-info"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-phone"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Ligação · atendeu a recepção</span><span class="o-tl-when">26/11/2026 10:05</span></div><div class="o-tl-body">Passaram o e-mail do setor de meio ambiente.</div></div></li><li class="o-tl o-tl-warn"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-mail"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">E-mail sem resposta</span><span class="o-tl-when">19/11/2026 09:30</span></div><div class="o-tl-body">Primeiro contato pelo e-mail da Receita.</div></div></li><li class="o-tl"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-building"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Entrou no radar</span><span class="o-tl-when">18/11/2026 06:14</span></div><div class="o-tl-body">Coleta automática: auto EX-0009841 (IBAMA).</div></div></li></ol></div>
+          <div data-pane="t-autos" hidden><div class="o-empty" style="padding:28px"><p>Aqui entra a tabela densa (seção 07) filtrada pelo CNPJ da empresa.</p></div></div>
+          <div data-pane="t-fontes" hidden><div class="o-stack"><div class="o-source"><svg class="o-ic"><use href="#i-link"/></svg><div><a href="https://dadosabertos.ibama.gov.br/" rel="noopener" target="_blank">IBAMA · Dados abertos de autos de infração</a><div>Coleta automática diária · 01/12/2026 06:14</div><div class="o-faint">Método: Leitura do CSV oficial, filtro UF=RJ · <span class="v-fake">exemplo</span></div></div></div><div class="o-source"><svg class="o-ic"><use href="#i-link"/></svg><div><a href="https://www.inea.rj.gov.br/" rel="noopener" target="_blank">INEA · Diário Eletrônico</a><div>Coleta no computador do escritório · 30/11/2026</div><div class="o-faint">Método: Leitura da edição diária, busca por CNPJ · <span class="v-fake">exemplo</span></div></div></div><div class="o-source"><svg class="o-ic"><use href="#i-link"/></svg><div><a href="https://solucoes.receita.fazenda.gov.br/" rel="noopener" target="_blank">Receita Federal · Cadastro CNPJ</a><div>Consulta em 01/12/2026</div><div class="o-faint">Método: CNPJ conferido pelo dígito verificador · <span class="v-fake">exemplo</span></div></div></div></div></div>
+        </div>
+        <aside class="o-dossier-side">
+          <div>
+            <div class="o-section-t"><h4 class="o-h4">Contatos</h4><span class="o-badge o-badge-outline">3</span></div>
+            <div class="o-stack" style="gap:8px">
+              <div class="o-contact"><span class="o-ic-wrap"><svg class="o-ic"><use href="#i-phone"/></svg></span><div><div class="o-small" style="font-weight:700">(21) 9 ••••-•012</div><div class="o-xs o-faint">Receita Federal · fictício</div></div><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Copiar"><svg class="o-ic"><use href="#i-copy"/></svg></button></div>
+              <div class="o-contact"><span class="o-ic-wrap"><svg class="o-ic"><use href="#i-mail"/></svg></span><div><div class="o-small" style="font-weight:700">contato@example.com</div><div class="o-xs o-faint">Site da empresa · fictício</div></div><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Copiar"><svg class="o-ic"><use href="#i-copy"/></svg></button></div>
+              <div class="o-contact" style="opacity:.6"><span class="o-ic-wrap" style="background:var(--o-surface-3);color:var(--o-text-3)"><svg class="o-ic"><use href="#i-chat"/></svg></span><div><div class="o-small" style="font-weight:700">WhatsApp bloqueado</div><div class="o-xs o-faint">Só com autorização registrada</div></div><svg class="o-ic" style="color:var(--o-text-3)"><use href="#i-lock"/></svg></div>
+            </div>
+          </div>
+          <div>
+            <div class="o-section-t"><h4 class="o-h4">Próximo passo</h4></div>
+            <div class="o-alert o-alert-warn"><svg class="o-ic"><use href="#i-clock"/></svg><div><strong>Ligar até 05/12</strong><p class="o-small">Prazo de defesa do auto vence em 18 dias.</p></div><span></span></div>
+          </div>
+          <div>
+            <div class="o-section-t"><h4 class="o-h4">Valores (multas)</h4></div>
+            <div class="o-hbar"><span>Auto 1</span><div class="o-hbar-t"><i style="width:100%"></i></div><span class="o-hbar-v">250 mil</span></div>
+            <div class="o-hbar"><span>Auto 2</span><div class="o-hbar-t"><i style="width:56%"></i></div><span class="o-hbar-v">140 mil</span></div>
+            <div class="o-hbar"><span>Auto 3</span><div class="o-hbar-t"><i style="width:9%;background:var(--o-c2)"></i></div><span class="o-hbar-v">22,5 mil</span></div>
+            <p class="o-xs o-faint" style="margin:6px 0 0">Valor de multa aplicada. Não é dano nem valor devido.</p>
+          </div>
+        </aside>
+      </div>
+    </article>
+    <div class="v-grid v-g2">
+      <div class="v-demo"><div class="v-cap"><h3 class="o-h4">Linha do tempo de contatos</h3><code>o-timeline · o-tl-ok | info | warn | next</code></div><ol class="o-timeline"><li class="o-tl o-tl-next"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-clock"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Ligar de novo</span><span class="o-tl-when">05/12/2026</span></div><div class="o-tl-body">Prazo combinado com o gerente. Levar resumo dos 2 autos.</div></div></li><li class="o-tl o-tl-ok"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-check"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Respondeu por e-mail</span><span class="o-tl-when">28/11/2026 15:42</span></div><div class="o-tl-body">Pediu proposta para regularizar a licença de operação.</div><div class="o-tl-note">“Podem mandar orçamento para LO corretiva e defesa do auto de 27/11.”</div></div></li><li class="o-tl o-tl-info"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-phone"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Ligação · atendeu a recepção</span><span class="o-tl-when">26/11/2026 10:05</span></div><div class="o-tl-body">Passaram o e-mail do setor de meio ambiente.</div></div></li><li class="o-tl o-tl-warn"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-mail"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">E-mail sem resposta</span><span class="o-tl-when">19/11/2026 09:30</span></div><div class="o-tl-body">Primeiro contato pelo e-mail da Receita.</div></div></li><li class="o-tl"><span class="o-tl-dot"><svg class="o-ic"><use href="#i-building"/></svg></span><div><div class="o-tl-hd"><span class="o-tl-t">Entrou no radar</span><span class="o-tl-when">18/11/2026 06:14</span></div><div class="o-tl-body">Coleta automática: auto EX-0009841 (IBAMA).</div></div></li></ol></div>
+      <div class="v-demo"><div class="v-cap"><h3 class="o-h4">Rastro da fonte</h3><code>o-source · o-source-inline</code></div><div class="o-stack"><div class="o-source"><svg class="o-ic"><use href="#i-link"/></svg><div><a href="https://dadosabertos.ibama.gov.br/" rel="noopener" target="_blank">IBAMA · Dados abertos de autos de infração</a><div>Coleta automática diária · 01/12/2026 06:14</div><div class="o-faint">Método: Leitura do CSV oficial, filtro UF=RJ · <span class="v-fake">exemplo</span></div></div></div><div class="o-source"><svg class="o-ic"><use href="#i-link"/></svg><div><a href="https://www.inea.rj.gov.br/" rel="noopener" target="_blank">INEA · Diário Eletrônico</a><div>Coleta no computador do escritório · 30/11/2026</div><div class="o-faint">Método: Leitura da edição diária, busca por CNPJ · <span class="v-fake">exemplo</span></div></div></div><div class="o-source"><svg class="o-ic"><use href="#i-link"/></svg><div><a href="https://solucoes.receita.fazenda.gov.br/" rel="noopener" target="_blank">Receita Federal · Cadastro CNPJ</a><div>Consulta em 01/12/2026</div><div class="o-faint">Método: CNPJ conferido pelo dígito verificador · <span class="v-fake">exemplo</span></div></div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 9. AVISOS ================= -->
+  <section class="v-sec" id="s9">
+    <header><span class="v-num">09 · AVISOS E MODAIS</span><h2 class="o-h2">Avisos, notificação rápida e confirmação</h2><p>Aviso diz o que aconteceu e o que fazer. Confirmação só para o que não volta atrás.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="o-alert o-alert-info"><svg class="o-ic"><use href="#i-info"/></svg><div><strong>Coleta de hoje concluída</strong><p>214 autos lidos, 12 empresas novas com chance Alta.</p></div><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Fechar">×</button></div>
+        <div class="o-alert o-alert-ok"><svg class="o-ic"><use href="#i-check"/></svg><div><strong>Contato registrado</strong><p>A empresa passou para a etapa "Contatado".</p></div><span></span></div>
+        <div class="o-alert o-alert-warn"><svg class="o-ic"><use href="#i-alert"/></svg><div><strong>Fonte fora do ar</strong><p>O diário de 3 municípios não respondeu. Usando a fonte alternativa (PNCP).</p></div><span></span></div>
+        <div class="o-alert o-alert-err"><svg class="o-ic"><use href="#i-x"/></svg><div><strong>CNPJ não confere</strong><p>O dígito verificador está errado. Nada foi salvo.</p></div><span></span></div>
+      </div>
+      <div class="v-demo v-demo-alt" style="place-items:center;gap:22px">
+        <div class="o-modal" role="dialog" aria-labelledby="m1">
+          <div class="o-modal-bd"><span class="o-modal-ic"><svg class="o-ic o-ic-lg"><use href="#i-trash"/></svg></span><h3 class="o-h3" id="m1">Excluir anotação?</h3><p class="o-muted" style="margin:0">A anotação de 28/11/2026 será apagada do histórico desta empresa. Isso não pode ser desfeito.</p></div>
+          <div class="o-modal-ft"><button class="o-btn o-btn-ghost">Cancelar</button><button class="o-btn o-btn-danger" style="background:var(--o-err);color:#fff;border-color:var(--o-err)">Excluir</button></div>
+        </div>
+        <div class="o-toast" role="status"><svg class="o-ic o-ic-lg"><use href="#i-check"/></svg><span>3 empresas marcadas como contatadas</span><button id="desfazer">Desfazer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10. ESTADOS ================= -->
+  <section class="v-sec" id="s10">
+    <header><span class="v-num">10 · ESTADOS</span><h2 class="o-h2">Vazio, carregando, erro e sem acesso</h2><p>Toda tela tem estes quatro estados desenhados. Nada de tela branca.</p></header>
+    <div class="v-grid v-g2">
+      <div class="o-empty"><span class="o-empty-ic"><svg class="o-ic"><use href="#i-inbox"/></svg></span><h3 class="o-h3">Nenhuma empresa com esses filtros</h3><p>Tente incluir a chance Média ou ampliar o período para 12 meses.</p><button class="o-btn o-btn-secondary o-btn-sm">Limpar filtros</button></div>
+      <div class="o-card o-card-pad o-stack" aria-busy="true" aria-label="Carregando">
+        <div class="o-row" style="gap:12px"><span class="o-skel" style="width:48px;height:48px;border-radius:12px"></span><div class="o-stack" style="gap:8px;flex:1"><span class="o-skel" style="height:14px;width:60%"></span><span class="o-skel" style="height:10px;width:40%"></span></div></div>
+        <span class="o-skel" style="height:10px"></span><span class="o-skel" style="height:10px;width:92%"></span><span class="o-skel" style="height:10px;width:76%"></span>
+        <div class="o-row"><span class="o-skel" style="height:28px;width:90px;border-radius:999px"></span><span class="o-skel" style="height:28px;width:70px;border-radius:999px"></span></div>
+      </div>
+      <div class="o-empty o-empty-err"><span class="o-empty-ic"><svg class="o-ic"><use href="#i-alert"/></svg></span><h3 class="o-h3">Não foi possível carregar</h3><p>O banco de dados não respondeu em 10 segundos. Seus filtros foram mantidos.</p><button class="o-btn o-btn-primary o-btn-sm"><svg class="o-ic"><use href="#i-refresh"/></svg>Tentar de novo</button></div>
+      <div class="o-empty o-empty-lock"><span class="o-empty-ic"><svg class="o-ic"><use href="#i-lock"/></svg></span><h3 class="o-h3">Área restrita</h3><p>Seu usuário não tem acesso aos contatos. Peça liberação ao administrador.</p><button class="o-btn o-btn-secondary o-btn-sm">Voltar</button></div>
+    </div>
+  </section>
+
+  <!-- ================= 11. CELULAR ================= -->
+  <section class="v-sec" id="s11">
+    <header><span class="v-num">11 · CELULAR</span><h2 class="o-h2">A mesma fila no celular</h2><p>Mesmo HTML, mesmas classes: a tabela vira lista de cartões, os KPIs ficam em duas colunas e a barra de menu encolhe.</p></header>
+    <div class="v-phone"><div class="v-phone-in">
+      <header class="o-appbar" style="padding:0 14px"><a class="o-brand" href="#s11"><svg width="30" height="30" style="background:#F5F0E8;border-radius:50%;padding:2px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Origem Consultoria Ambiental"><defs><linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8956a"/><stop offset="1" stop-color="#8a6a48"/></linearGradient></defs><path d="M48 12 A38 38 0 0 0 48 88 Z" fill="#1F3B2E"/><path d="M48 22 C30 32 25 60 48 80 Z" fill="#6B7F62" stroke="#F5F0E8" stroke-width="1.6" stroke-linejoin="round"/><path d="M47 76 C40 62 38 44 44 30 M42 58 L35 52 M43 47 L37 42 M41 67 L35 63" fill="none" stroke="#F5F0E8" stroke-width=".9" stroke-linecap="round"/><path d="M53 14 A36 36 0 0 1 53 86" fill="none" stroke="url(#bz)" stroke-width="2.4" stroke-linecap="round"/><rect x="48.4" y="3" width="3.2" height="94" rx="1" fill="#1F3B2E"/></svg><span class="o-brand-name" style="font-size:.8rem">ORIGEM</span></a><div class="o-right"><button class="o-btn o-btn-icon o-btn-sm" style="background:rgba(255,255,255,.1);color:#fff" aria-label="Buscar"><svg class="o-ic"><use href="#i-search"/></svg></button></div></header>
+      <div style="padding:14px;display:grid;gap:14px">
+        <div><span class="o-eyebrow">Radar</span><h2 class="o-h2" style="font-size:1.35rem">Fila de prospecção</h2></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="o-kpi o-kpi-hero" style="padding:12px"><div class="o-kpi-lbl">No radar</div><div class="o-kpi-val" style="font-size:1.5rem">1.248</div><span class="o-delta o-delta-up" style="justify-self:start">▲ 6,2%</span></div>
+          <div class="o-kpi" style="padding:12px"><div class="o-kpi-lbl">Alta</div><div class="o-kpi-val" style="font-size:1.5rem">87</div><span class="o-delta o-delta-up" style="justify-self:start">▲ 12</span></div>
+        </div>
+        <div class="o-seg" style="overflow-x:auto;max-width:100%"><button aria-pressed="true">Alta <span class="o-count">87</span></button><button aria-pressed="false">Média <span class="o-count">214</span></button><button aria-pressed="false">Todas</button></div>
+        <div class="o-stack" style="gap:10px"><div class="o-card" style="padding:12px 14px;display:grid;gap:8px"><div class="o-row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><div class="o-cell-main" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Exemplo Logística Portuária Ltda</div><div class="o-cell-sub">Itaguaí · <span class="o-mono">12.345.678/0001-00</span></div></div><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></div><div class="o-row" style="justify-content:space-between"><span class="o-badge o-badge-err o-badge-dot">Embargo</span><span class="o-money o-small">R$ 250.000</span></div></div><div class="o-card" style="padding:12px 14px;display:grid;gap:8px"><div class="o-row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><div class="o-cell-main" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Cerâmica Modelo do Norte Ltda</div><div class="o-cell-sub">Campos dos Goytacazes · <span class="o-mono">98.765.432/0001-00</span></div></div><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></div><div class="o-row" style="justify-content:space-between"><span class="o-badge o-badge-warn o-badge-dot">Prazo de defesa</span><span class="o-money o-small">R$ 88.000</span></div></div><div class="o-card" style="padding:12px 14px;display:grid;gap:8px"><div class="o-row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><div class="o-cell-main" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Pedreira Demonstração S.A.</div><div class="o-cell-sub">Nova Iguaçu · <span class="o-mono">45.123.987/0001-00</span></div></div><span class="o-chance o-chance-media"><i><b></b><b></b><b></b></i>Média</span></div><div class="o-row" style="justify-content:space-between"><span class="o-badge o-badge-info o-badge-dot">Em análise</span><span class="o-money o-small">R$ 35.200</span></div></div><div class="o-card" style="padding:12px 14px;display:grid;gap:8px"><div class="o-row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><div class="o-cell-main" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Exemplo Logística Portuária Ltda</div><div class="o-cell-sub">Itaguaí · <span class="o-mono">12.345.678/0001-00</span></div></div><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></div><div class="o-row" style="justify-content:space-between"><span class="o-badge o-badge-warn o-badge-dot">Prazo de defesa</span><span class="o-money o-small">R$ 140.000</span></div></div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 12. COMO USAR ================= -->
+  <section class="v-sec" id="s12">
+    <header><span class="v-num">12 · COMO USAR E ALIMENTAR</span><h2 class="o-h2">Como a biblioteca cresce daqui para frente</h2><p>Um arquivo de estilo único no repositório, uma vitrine gerada a partir dele e três regras. Assim cada tela nova sai do mesmo molde.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <h3 class="o-h4">1. Ligar numa página</h3>
+<pre class="v-code"><span class="c">&lt;!-- no &lt;head&gt; de qualquer página do site --&gt;</span>
+&lt;link rel=<span class="s">"stylesheet"</span> href=<span class="s">"/assets/origem-ui.css"</span>&gt;
+
+<span class="c">&lt;!-- no &lt;body&gt; --&gt;</span>
+&lt;body class=<span class="s">"o-ui"</span>&gt;
+  &lt;span class=<span class="s">"o-chance o-chance-alta"</span>&gt;
+    &lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;b&gt;&lt;/b&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;Alta
+  &lt;/span&gt;</pre>
+      </div>
+      <div class="v-demo">
+        <h3 class="o-h4">2. Onde fica cada coisa no repositório</h3>
+<pre class="v-code"><span class="k">site/assets/origem-ui.css</span>   <span class="c">tokens + componentes (fonte única)</span>
+<span class="k">docs/biblioteca/vitrine.src.html</span> <span class="c">modelo desta vitrine</span>
+<span class="k">docs/biblioteca/gerar_vitrine.py</span> <span class="c">junta tudo num HTML só</span>
+<span class="k">docs/biblioteca/index.html</span>    <span class="c">vitrine pronta (gerada)</span>
+
+<span class="c"># depois de mudar o CSS:</span>
+python docs/biblioteca/gerar_vitrine.py</pre>
+      </div>
+    </div>
+    <div class="v-grid v-g3">
+      <div class="v-rule"><span class="o-badge o-badge-ok">1</span><div><b>Novo componente nasce na vitrine.</b><p class="o-small o-muted" style="margin:4px 0 0">Primeiro desenha aqui, com dados fictícios. Só depois vai para o painel.</p></div></div>
+      <div class="v-rule"><span class="o-badge o-badge-ok">2</span><div><b>Cor e tamanho só por token.</b><p class="o-small o-muted" style="margin:4px 0 0">Nada de #1F3B2E solto no meio do código: usa var(--o-primary).</p></div></div>
+      <div class="v-rule"><span class="o-badge o-badge-ok">3</span><div><b>Número com fonte.</b><p class="o-small o-muted" style="margin:4px 0 0">Todo KPI e gráfico leva rodapé com fonte, data da coleta e método.</p></div></div>
+    </div>
+    <div class="o-alert o-alert-info"><svg class="o-ic"><use href="#i-info"/></svg><div><strong>Para comparar com outra IA</strong><p>Esta página é um arquivo único: CSS e ícones estão dentro dela. Pode mandar o .html inteiro e pedir "melhore mantendo os nomes de classe o-*". O que voltar melhor entra no origem-ui.css e todas as telas ganham juntas.</p></div><span></span></div>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btns=document.querySelectorAll('[data-theme-set]');
+  function set(t){root.setAttribute('data-theme',t);btns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeSet===t))});try{localStorage.setItem('o-theme',t)}catch(e){}}
+  try{var s=localStorage.getItem('o-theme');if(s)set(s);else if(matchMedia('(prefers-color-scheme: dark)').matches)set('dark')}catch(e){}
+  btns.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.themeSet)})});
+  // abas da ficha
+  document.querySelectorAll('[data-tabs]').forEach(function(bar){
+    var art=bar.closest('article');
+    bar.querySelectorAll('[data-tab]').forEach(function(tab){
+      tab.addEventListener('click',function(){
+        bar.querySelectorAll('[data-tab]').forEach(function(t){t.setAttribute('aria-selected',String(t===tab))});
+        art.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.dataset.pane!==tab.dataset.tab});
+      });
+    });
+  });
+  // seleção na tabela da tela composta
+  var tb=document.querySelector('#s0 tbody'),bulk=document.getElementById('bulk0');
+  function upd(){var n=tb.querySelectorAll('input:checked').length;bulk.style.display=n?'flex':'none';bulk.querySelector('b').textContent=n+(n>1?' selecionadas':' selecionada');tb.querySelectorAll('tr').forEach(function(r){r.setAttribute('aria-selected',String(r.querySelector('input').checked))})}
+  tb.addEventListener('change',upd);
+  document.querySelector('#s0 thead input').addEventListener('change',function(e){tb.querySelectorAll('input').forEach(function(i){i.checked=e.target.checked});upd()});
+  bulk.lastElementChild.addEventListener('click',function(){tb.querySelectorAll('input').forEach(function(i){i.checked=false});document.querySelector('#s0 thead input').checked=false;upd()});
+  // segmentados
+  document.querySelectorAll('.o-seg:not([aria-label="Tema"])').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
+  // menu lateral: marca a seção visível
+  var links=document.querySelectorAll('.v-nav a');
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(a){a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+en.target.id);if(a.getAttribute('href')==='#'+en.target.id)a.setAttribute('aria-current','page')})}})},{rootMargin:'-40% 0px -55% 0px'});document.querySelectorAll('.v-sec').forEach(function(s){io.observe(s)})}
+})();
+</script>
+</body>
+</html>
