@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /area-restrita/
 
-Sitemap: https://ambientalcosta.netlify.app/sitemap.xml
+Sitemap: https://origemconsultoriaambiental.netlify.app/sitemap.xml

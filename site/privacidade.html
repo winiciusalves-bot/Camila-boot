@@ -8,22 +8,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1F3B2E">
 <title>Política de privacidade | Origem Consultoria Ambiental</title>
-<meta name="description" content="Como a Origem Consultoria Ambiental trata dados pessoais: contato pelo site, medição anônima de visitas, prospecção com dados públicos de empresas e direitos do titular (LGPD).">
-<link rel="canonical" href="https://ambientalcosta.netlify.app/privacidade.html">
+<meta name="description" content="Como a Origem Consultoria Ambiental trata dados pessoais: contato pelo site, contagem de visitas sem identificação, contato comercial com dados públicos de empresas e direitos do titular (LGPD).">
+<link rel="canonical" href="https://origemconsultoriaambiental.netlify.app/privacidade.html">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Origem Consultoria Ambiental">
 <meta property="og:title" content="Política de privacidade">
-<meta property="og:description" content="Como a Origem Consultoria Ambiental trata dados pessoais: contato pelo site, medição anônima de visitas, prospecção com dados públicos de empresas e direitos do titular (LGPD).">
-<meta property="og:url" content="https://ambientalcosta.netlify.app/privacidade.html">
-<meta property="og:image" content="https://ambientalcosta.netlify.app/assets/origem-logo-og.jpg">
+<meta property="og:description" content="Como a Origem Consultoria Ambiental trata dados pessoais: contato pelo site, contagem de visitas sem identificação, contato comercial com dados públicos de empresas e direitos do titular (LGPD).">
+<meta property="og:url" content="https://origemconsultoriaambiental.netlify.app/privacidade.html">
+<meta property="og:image" content="https://origemconsultoriaambiental.netlify.app/assets/origem-logo-og.jpg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261108">
 <link rel="stylesheet" href="assets/paginas.css?v=20261130">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://ambientalcosta.netlify.app/"},{"@type":"ListItem","position":2,"name":"Privacidade","item":"https://ambientalcosta.netlify.app/privacidade.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://origemconsultoriaambiental.netlify.app/"},{"@type":"ListItem","position":2,"name":"Privacidade","item":"https://origemconsultoriaambiental.netlify.app/privacidade.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -59,20 +59,21 @@
 <p>Ao escrever pelo WhatsApp, por e-mail ou pelo formulário do site (que apenas abre o WhatsApp com a mensagem redigida), tratamos os dados que você envia, como nome, empresa, CNPJ, telefone e a descrição da demanda, para responder e, se for o caso, preparar proposta e prestar o serviço.</p>
 <p><strong>Fundamento:</strong> procedimentos preliminares e execução de contrato, a pedido do titular (LGPD, art. 7º, V). Os dados digitados no formulário não ficam guardados no site: a mensagem só é enviada quando você a confirma no WhatsApp.</p>
 
-<h2>2. Contagem anônima de visitas</h2>
-<p>O site conta visitas e cliques nos botões de contato, para sabermos quais páginas e canais funcionam. Gravamos apenas o tipo do evento (visita, clique no WhatsApp, no e-mail ou no telefone, envio do formulário), a página, a origem da visita (o site que trouxe o visitante ou o parâmetro de campanha do link), a campanha e se o aparelho é celular ou computador.</p>
-<p>Essa contagem não usa cookies e não guarda endereço IP, nome ou telefone. O armazenamento da própria aba do navegador (sessionStorage) guarda a origem da visita só enquanto a aba estiver aberta. Não contamos a visita de quem ativou no navegador a opção "Não rastrear" ou o Global Privacy Control. Registros com mais de 400 dias são apagados periodicamente.</p>
+<h2>2. Contagem de visitas, sem identificar o visitante</h2>
+<p>O site conta visitas e cliques nos botões de contato, para sabermos quais páginas e canais funcionam. Gravamos apenas o tipo do evento (visita, clique no WhatsApp, no e-mail ou no telefone, envio do formulário), a página, a origem da visita (o site que trouxe o visitante ou o parâmetro de campanha do link), a campanha, se o aparelho é celular ou computador e o dia (sem a hora). A visita é contada uma vez por aba do navegador, na página de entrada.</p>
+<p>A tabela da contagem não usa cookies e não guarda endereço IP, nome ou telefone. Como em qualquer site, o endereço IP e o tipo de navegador chegam aos nossos provedores (Netlify, Supabase e Google Fonts) e ficam por pouco tempo nos registros técnicos deles; não usamos esses registros para identificar visitantes e não cruzamos a contagem com a nossa lista de contatos. A origem e a campanha da visita, e a marca de que a visita já foi contada, ficam no armazenamento da própria aba do navegador (sessionStorage) só enquanto a aba estiver aberta. Se você pedir para não ser contado, essa escolha fica guardada no seu navegador (localStorage) até você apagar os dados do site. Não contamos a visita de quem ativou no navegador a opção "Não rastrear" ou o Global Privacy Control. Registros com mais de 400 dias são apagados automaticamente.</p>
 <p><strong>Fundamento:</strong> legítimo interesse em medir o alcance do site, com dados mínimos (LGPD, art. 7º, IX, e art. 10).</p>
 <div class="pg-opcao"><button type="button" class="btn btn-linha btn-sm" id="priv-desligar">Não contar minhas visitas neste navegador</button><button type="button" class="btn btn-linha btn-sm" id="priv-ligar" hidden>Voltar a contar minhas visitas</button><output id="priv-estado" aria-live="polite"></output></div>
 
 <h2>3. Contato comercial com empresas, a partir de dados públicos</h2>
-<p>Para oferecer serviços de regularização ambiental, a Origem consulta dados públicos de empresas: atos de fiscalização divulgados por órgãos ambientais (como os dados abertos do IBAMA e os diários oficiais) e os dados cadastrais do CNPJ (razão social, endereço, telefone e e-mail informados à Receita Federal). Com eles, podemos enviar uma mensagem comercial à empresa.</p>
+<p>Para oferecer serviços de regularização ambiental, a Origem consulta dados públicos de empresas: atos de fiscalização e de licenciamento divulgados por órgãos públicos (como os dados abertos do IBAMA, o Diário Eletrônico do INEA e os diários oficiais) e os dados do cadastro do CNPJ na Receita Federal (razão social, endereço, telefone, e-mail e quadro de sócios e administradores). Também consultamos os contatos que a própria empresa publica no seu site e, no Registro.br, se o domínio do site pertence à empresa. Quando conversamos com a empresa, anotamos o nome e o cargo de quem nos atendeu e os contatos que ela nos indicar.</p>
+<p>Com esses dados, podemos ligar para a empresa ou enviar uma mensagem comercial por e-mail. Pelo WhatsApp, só escrevemos depois que a empresa autoriza ou quando ela nos procura primeiro.</p>
 <ul>
 <li><strong>Fundamento:</strong> legítimo interesse, para apoio e promoção das atividades da empresa (LGPD, art. 7º, IX, e art. 10, I), considerando a finalidade, a boa-fé e o interesse público que justificaram a divulgação desses dados (art. 7º, § 3º).</li>
-<li><strong>Dados mínimos:</strong> usamos só os dados de contato da empresa e o ato público que motivou o contato (art. 10, § 1º). Não usamos CPF: quando ele aparece em documento público, fica mascarado.</li>
+<li><strong>Dados mínimos:</strong> o contato é feito pelos canais da empresa (cadastro do CNPJ, site da empresa ou contato indicado por ela) e a mensagem cita só o ato público que a motivou (art. 10, § 1º). O quadro de sócios serve apenas para sabermos quem responde pela empresa. Não usamos CPF: quando ele aparece em documento público, fica mascarado.</li>
 <li><strong>MEI e empresário individual:</strong> nesses casos o contato pode identificar uma pessoa; usamos só o necessário para a mensagem comercial.</li>
 <li><strong>Para não receber mensagens:</strong> responda "SAIR" ou escreva para o nosso e-mail. Registramos o pedido e não enviamos novas mensagens.</li>
-<li><strong>Descarte:</strong> empresas descartadas na nossa triagem têm autos, embargos e dados cadastrais apagados do sistema em até 45 dias; fica só o CNPJ marcado, para não serem contatadas de novo.</li>
+<li><strong>Descarte:</strong> empresas descartadas na nossa triagem, ou que não responderem depois de três tentativas, ficam marcadas para não serem contatadas de novo.</li>
 </ul>
 <p>Uma autuação divulgada pelo órgão não significa condenação, e as nossas mensagens não afirmam irregularidade da empresa.</p>
 
@@ -85,7 +86,7 @@
 <h2>Por quanto tempo guardamos</h2>
 <ul>
 <li>Conversas e dados de clientes: enquanto durar o atendimento e pelo prazo necessário para cumprir obrigações legais e exercer direitos.</li>
-<li>Dados de contato comercial: enquanto houver interesse comercial legítimo; pedidos para não receber mensagens são mantidos para serem respeitados.</li>
+<li>Dados de contato comercial e oportunidades de negócio: até 12 meses depois do último contato, quando não houver negócio em andamento; a exclusão é feita na revisão mensal da equipe. Dos pedidos para não receber mensagens, guardamos só o necessário para respeitá-los (CNPJ e o telefone ou e-mail indicado).</li>
 <li>Contagem de visitas: até cerca de 400 dias.</li>
 </ul>
 
@@ -114,7 +115,7 @@
   <div class="wrap pg-texto">
     <h2>Fontes</h2>
     <ul class="fontes"><li><a href="https://normas.leg.br/?urn=urn:lex:br:federal:lei:2018-08-14;13709" target="_blank" rel="noopener">Lei 13.709/2018 (LGPD)</a>, arts. 7º, 10, 18, 19, 33 a 36 e 48.</li></ul>
-    <p class="nota">Normas conferidas em 30/11/2026. Conteúdo informativo: não substitui a análise do caso concreto nem a orientação jurídica, quando necessária.</p>
+    <p class="nota">Normas conferidas entre 06/11/2026 e 30/11/2026. Conteúdo informativo: não substitui a análise do caso concreto nem a orientação jurídica, quando necessária.</p>
   </div>
 </section>
 </main>

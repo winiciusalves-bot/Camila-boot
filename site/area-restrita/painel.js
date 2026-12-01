@@ -9,15 +9,23 @@
   var ABAS = ['conferencia', 'aprovados', 'reprovados', 'empresas', 'registro', 'fila'], grupo = 'acontatar', VOLTAS = [7, 14];   // sem resposta: volta em 7 dias, depois em 14; sem resposta de novo, vai para o lixo
 
   var TIPO_CURTO = { 'AUTO DE INFRACAO': 'auto de infração', 'TERMO DE EMBARGO': 'termo de embargo', 'NOTIFICACAO': 'notificação', 'TERMO DE SUSPENSAO': 'termo de suspensão',
-    'TERMO DE DEMOLICAO': 'termo de demolição', 'TERMO DE APREENSAO': 'termo de apreensão', 'ACIDENTE AMBIENTAL (SIEMA)': 'registro de acidente ambiental', 'PENALIDADE INEA': 'penalidade do INEA', 'MENCAO NO DOU': 'menção no Diário Oficial' };
+    'TERMO DE DEMOLICAO': 'termo de demolição', 'TERMO DE APREENSAO': 'termo de apreensão', 'ACIDENTE AMBIENTAL (SIEMA)': 'registro de acidente ambiental', 'PENALIDADE INEA': 'penalidade do INEA', 'MENCAO NO DOU': 'menção no Diário Oficial',
+    'ACAO DE FISCALIZACAO INEA': 'ação de fiscalização do INEA', 'MENCAO NO DOM': 'menção no Diário Oficial do município', 'TERMO AMBIENTAL NO DOM': 'termo ambiental no Diário Oficial do município' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function br(d) { d = String(d || '').slice(0, 10); var p = d.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d; }
   function brDH(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
   function rs(v) { return v == null ? 'não informado' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
   function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-  // CPF: mascarar qualquer sequência de 11 dígitos com DV de CPF válido (defesa extra; os dados já vêm mascarados).
+  // CPF: as mesmas três regras do coletor (coletor/coletar.py, função mascara), iguais em painel.js e funil.js:
+  // (1) depois do rótulo "CPF" mascara sempre; (2) o formato 000.000.000-00 mascara sempre, mesmo com dígito errado;
+  // (3) 11 dígitos com DV de CPF válido, com ponto, espaço ou traço como separador. Defesa extra: a coleta já mascara.
   function cpfOk(c) { if (/^(\d)\1+$/.test(c)) return false; for (var n = 9; n <= 10; n++) { var s = 0; for (var i = 0; i < n; i++) s += +c[i] * (n + 1 - i); if ((s * 10) % 11 % 10 !== +c[n]) return false; } return true; }
-  function masc(t) { return String(t || '').replace(/(^|[^\d./-])(\d{3})\.?(\d{3})\.?(\d{3})-?(\d{2})(?!\d|[./-]\d)/g, function (m, a, b, c, d, e) { return cpfOk(b + c + d + e) ? a + '[CPF omitido]' : m; }); }
+  function masc(t) {
+    return String(t == null ? '' : t)
+      .replace(/(C\.?\s?P\.?\s?F\.?\s*(?:\/MF)?\s*(?:n[ºo°.]*)?\s*[:-]?\s*)[\d.\s\/-]{9,16}\d/gi, '$1[CPF omitido]')
+      .replace(/(^|[^\d.\/-])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d\/-])/g, '$1[CPF omitido]')
+      .replace(/(^|[^\d.\/-])(\d{3})[.\s]?(\d{3})[.\s]?(\d{3})[-.\s]?(\d{2})(?!\d|[.\/-]\d)/g, function (m, a, b, c, d, e) { return cpfOk(b + c + d + e) ? a + '[CPF omitido]' : m; });
+  }
   function telefones(t) { return String(t || '').split('/').map(function (x) { return x.replace(/\D/g, ''); }).filter(Boolean); }
   function fmtTel(n) { return n.length === 11 ? '(' + n.slice(0, 2) + ') ' + n.slice(2, 7) + '-' + n.slice(7) : n.length === 10 ? '(' + n.slice(0, 2) + ') ' + n.slice(2, 6) + '-' + n.slice(6) : n; }
   function celular(n) { return n.length === 11 && n[2] === '9'; }
@@ -157,7 +165,14 @@
         situacao: b.status, cnpj: b.cnpj, nome: '', municipio: b.municipio, assunto: b.tipo_area, descricao: '', nivel: 'FATO', link_fonte: L + 'fiscalizacao-termo-de-embargo' };
     }));
   }
-  function tipoCurto(t) { return TIPO_CURTO[t] || String(t || 'documento').toLowerCase(); }
+  function tipoCurto(t) {
+    t = String(t || '');
+    if (TIPO_CURTO[t]) return TIPO_CURTO[t];
+    var dou = /^EDITAL DOU SECAO 3 - (.+)$/.exec(t);   // coletor/dou.py: "EDITAL DOU SECAO 3 - <tipo do ato>"
+    if (dou) return 'publicação no Diário Oficial da União (' + dou[1].toLowerCase() + ')';
+    if (/^PENALIDADE INEA/.test(t)) return 'penalidade do INEA';   // coletor/inea.py: "PENALIDADE INEA - <penalidade>"
+    return t ? t.toLowerCase() : 'documento';
+  }
   function fonteCurta(o) { return o.orgao === 'INEA' ? 'do INEA' : /DOU|DOM/.test(String(o.chave || '').split('|')[0]) ? 'do Diário Oficial' : 'do IBAMA'; }
 
   function trocarAba(n) {
@@ -276,7 +291,7 @@
         (e.prazo_defesa_ate ? '<div class="cf-meta">Prazo de defesa estimado até <strong>' + esc(br(e.prazo_defesa_ate)) + '</strong></div>' : '') +
         (mot ? '<div class="cf-mot">' + esc(mot) + '</div>' : '') +
         '<div class="cf-meta">' + (x.tels.length ? esc(x.tels.map(fmtTel).join(' / ')) : 'Sem telefone no cadastro') + ' · <span class="st st-' + x.status + '">' + ST[x.status] + '</span></div>' +
-        '<div class="cf-acoes">' + (cel ? '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/55' + cel + '?text=' + encodeURIComponent(mensagemPadrao(x)) + '">WhatsApp</a>' : '') +
+        '<div class="cf-acoes">' + (cel ? '<a class="btn btn-wa btn-sm" data-wa="' + esc(e.cnpj) + '" target="_blank" rel="noopener" href="https://wa.me/55' + cel + '?text=' + encodeURIComponent(mensagemPadrao(x)) + '">WhatsApp</a>' : '') +
         '<button class="btn btn-linha btn-sm" data-abrir="' + esc(e.cnpj) + '" type="button">Abrir e registrar</button></div></article>';
     }).join('') || '<p>Ninguém na fila com esses filtros.</p>';
   }
@@ -419,7 +434,8 @@
     $('a-info').textContent = l.length + ' empresa(s) ' + TXT[grupo];
     $('a-cards').innerHTML = l.map(function (x) {
       var e = x.e, sc = e.site_contatos || {}, cel = x.telsExtra.filter(celular)[0] || x.tels.filter(celular)[0] || (sc.whatsapp || [])[0], ult = x.contatos[x.contatos.length - 1];
-      var fc = x.fcont[x.fcont.length - 1], em = (x.fcont.filter(function (c) { return c.email; }).pop() || {}).email || e.email || (sc.emails || [])[0], bloq = x.status === 'nao_contatar', usados = canaisUsados(x);
+      var fc = x.fcont[x.fcont.length - 1], emC = (x.fcont.filter(function (c) { return c.email; }).pop() || {}).email, em = emC || e.email || (sc.emails || [])[0], bloq = x.status === 'nao_contatar', usados = canaisUsados(x);
+      var emOrig = emC ? 'contato' : e.email ? 'cnpj' : 'site';
       var diasC = ult ? Math.floor((Date.now() - new Date(ult.criado_em).getTime()) / 864e5) : null;
       return '<article class="card-f"><div class="selos-l">' + selos(e).replace(/<span class="selo selo-apr">[^<]*<\/span>/, '') + '</div>' +
         '<h3>' + esc(e.razao_social) + '</h3>' +
@@ -430,7 +446,7 @@
         (ult ? '<div class="cf-mot"><span class="st st-' + esc(x.status) + '">' + esc(ST[x.status]) + '</span> ' + esc(ult.canal || '') + ' em ' + esc(brDH(ult.criado_em)) + (diasC != null ? ' (há ' + diasC + ' dia' + (diasC === 1 ? '' : 's') + ')' : '') + (x.status === 'contatado' ? ' · ' + x.tentativas + 'ª tentativa' : '') + (usados.length ? ' · canais já usados: ' + esc(usados.join(', ')) : '') + (ult.nota ? '<br>' + esc(ult.nota) : '') + '</div>' : '') +
         (bloq ? '' : '<div class="cf-acoes">' +
           (cel ? '<a class="btn btn-wa btn-sm" data-wa="' + esc(e.cnpj) + '" target="_blank" rel="noopener" href="https://wa.me/55' + cel + '?text=' + encodeURIComponent(mensagemPadrao(x)) + '">WhatsApp</a>' : '') +
-          (em ? '<a class="btn btn-linha btn-sm" data-mail="' + esc(e.cnpj) + '" href="mailto:' + esc(em) + '?subject=' + encodeURIComponent(assuntoEmail(x)) + '&body=' + encodeURIComponent(mensagemEmail(x)) + '">E-mail</a>' : '') +
+          (em ? '<a class="btn btn-linha btn-sm" data-mail="' + esc(e.cnpj) + '" href="mailto:' + esc(em) + '?subject=' + encodeURIComponent(assuntoEmail(x)) + '&body=' + encodeURIComponent(mensagemEmail(x, emOrig)) + '">E-mail</a>' : '') +
           (grupo === 'aguardando' || grupo === 'semretorno' ? '<button class="btn btn-linha btn-sm" data-rapido="' + esc(e.cnpj) + '|respondeu" type="button">Respondeu</button><button class="btn btn-linha btn-sm" data-rapido="' + esc(e.cnpj) + '|sem_interesse" type="button">Sem interesse</button>' : '') +
           '<button class="btn btn-linha btn-sm" data-abrir="' + esc(e.cnpj) + '" type="button">Abrir ficha</button></div>') + '</article>';
     }).join('') || '<p class="conf-vazia">Ninguém neste grupo.</p>';
@@ -438,11 +454,28 @@
     $('a-xls').disabled = !pl.length;
     $('a-xls-info').textContent = pl.length ? pl.length + ' empresa(s), todos os dados e a fonte de cada um.' : 'Nenhuma aprovada nesse período.';
   }
+  // Ligação de oferta no RJ: só de segunda a sexta, das 8h às 18h, nunca em feriado (Lei estadual 4.896/2006, art. 1º-A,
+  // incluído pela Lei 7.853/2018). Fora disso, o "Ligar" pede confirmação (retorno pedido pela própria empresa, por exemplo).
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest('a[href^="tel:"]'); if (!a) return;
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60, dia = d.getDay();
+    if (dia >= 1 && dia <= 5 && h >= 8 && h < 18) return;
+    if (!confirm('Fora do horário permitido para ligação de oferta no RJ: segunda a sexta, das 8h às 18h, e nunca em feriado (Lei estadual 4.896/2006).\n\nLigue agora só se a própria empresa pediu retorno neste horário. Ligar mesmo assim?')) ev.preventDefault();
+  });
   // Ao clicar em WhatsApp ou E-mail, pergunta se a mensagem foi enviada e registra o contato.
   var pendente = null;
   document.addEventListener('click', function (ev) {
     var w = ev.target.closest('[data-wa],[data-mail]');
-    if (w) { pendente = { cnpj: w.getAttribute('data-wa') || w.getAttribute('data-mail'), canal: w.hasAttribute('data-wa') ? 'WhatsApp' : 'E-mail' }; return; }
+    if (w) {
+      var cn = w.getAttribute('data-wa') || w.getAttribute('data-mail');
+      if (w.hasAttribute('data-wa') && !waAut(cn)) {
+        ev.preventDefault();
+        pedirAutWa(cn, w.href, function (q) { pendente = { cnpj: cn, canal: 'WhatsApp', aut: q }; });
+        return;
+      }
+      pendente = { cnpj: cn, canal: w.hasAttribute('data-wa') ? 'WhatsApp' : 'E-mail', aut: w.hasAttribute('data-wa') ? waAut(cn) : '' };
+      return;
+    }
     var r = ev.target.closest('[data-rapido]'); if (!r) return;
     var p = r.getAttribute('data-rapido').split('|'), x = porCnpj[p[0]];
     salvar({ cnpj: p[0], status: p[1], canal: (x.contatos[x.contatos.length - 1] || {}).canal || 'Outro', nota: '' }).then(function (ok) { if (ok) { indexar(); render(); } });
@@ -452,7 +485,7 @@
     var p = pendente; pendente = null;
     setTimeout(function () {
       if (!confirm('Você enviou a mensagem por ' + p.canal + ' para ' + porCnpj[p.cnpj].e.razao_social + '? OK registra o contato de hoje.')) return;
-      salvar({ cnpj: p.cnpj, status: 'contatado', canal: p.canal, nota: 'Mensagem enviada pelo painel' }).then(function (ok) { if (ok) { indexar(); render(); } });
+      salvar({ cnpj: p.cnpj, status: 'contatado', canal: p.canal, nota: 'Mensagem enviada pelo painel' + (p.aut ? '. WhatsApp autorizado: ' + p.aut : '') }).then(function (ok) { if (ok) { indexar(); render(); } });
     }, 300);
   });
   function renderReprovados() {
@@ -566,11 +599,41 @@
   $('gaveta-x').addEventListener('click', fechar); $('gaveta-fundo').addEventListener('click', fechar);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
 
+  // ---------- WhatsApp só com autorização (30/11/2026) ----------
+  // A política do WhatsApp Business só permite mensagem a quem deu o número e aceitou receber mensagens (opt-in), e a
+  // Lei estadual RJ 4.896/2006 (redação da Lei 10.948/2025) também alcança ofertas por SMS e aplicativo de mensagem.
+  // Primeiro contato: ligação ou e-mail.
+  // O WhatsApp abre depois de registrar quem autorizou (uma vez por empresa, neste navegador); o registro vai para o histórico.
+  function waAut(cnpj) { try { return localStorage.getItem('origem-wa-ok:' + cnpj) || ''; } catch (e) { return ''; } }
+  function pedirAutWa(cnpj, url, depois) {
+    var x = porCnpj[cnpj], nome = x ? x.e.razao_social : 'a empresa', b = $('wa-aut');
+    if (!b) { b = document.createElement('div'); b.id = 'wa-aut'; b.className = 'wa-aut'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Autorização para WhatsApp'); document.body.appendChild(b); }
+    b.innerHTML = '<p><strong>WhatsApp só com autorização.</strong> A política do WhatsApp Business permite mensagem apenas para quem deu o número e aceitou receber mensagens. O primeiro contato é por ligação ou e-mail.</p>' +
+      '<label class="campo"><span>Quem autorizou o contato por WhatsApp com ' + esc(masc(nome)) + ', e como?</span><input id="wa-aut-quem" maxlength="120" placeholder="Ex.: Maria, gerente, na ligação de hoje" autocomplete="off"></label>' +
+      '<div class="wa-aut-bts"><button type="button" class="btn btn-wa btn-sm" id="wa-aut-ok">Registrar e abrir o WhatsApp</button> <button type="button" class="btn btn-linha btn-sm" id="wa-aut-nao">Cancelar</button> <small class="erro" hidden>Escreva quem autorizou.</small></div>';
+    b.hidden = false;
+    var inp = $('wa-aut-quem'); inp.focus();
+    $('wa-aut-nao').onclick = function () { b.hidden = true; };
+    $('wa-aut-ok').onclick = function () {
+      var q = masc(inp.value.trim());
+      if (!q) { b.querySelector('.erro').hidden = false; inp.focus(); return; }
+      q += ' (' + new Date().toLocaleDateString('pt-BR') + ')';
+      try { localStorage.setItem('origem-wa-ok:' + cnpj, q); } catch (e) {}
+      b.hidden = true;
+      if (depois) depois(q);
+      window.open(url, '_blank', 'noopener');
+    };
+  }
+
   // Mensagens de prospecção (revisadas em 30/11/2026): tom institucional e comercial (a empresa falando com a empresa).
   // Abrem com a apresentação e a oferta de avaliação inicial, citam o ato público com a fonte (transparência ao titular,
-  // LGPD art. 10, § 2º), trazem o link da página do tema (marcado para a contagem anônima do site) e a opção SAIR.
+  // LGPD art. 10, § 2º), trazem o link da página do tema (marcado para a contagem de visitas do site) e a opção SAIR.
   // Sem promessa de resultado e sem linguagem jurídica (consultoria registrada no CREA, não advocacia).
-  var ADVERSO = /AUTO|EMBARGO|NOTIFICACAO|SUSPENSAO|DEMOLICAO|APREENSAO|PENALIDADE/;
+  // Documento "adverso" (fiscalização): a mensagem lembra que não é condenação e aponta a página de autos.
+  // Edital do DOU conta como adverso quando cita auto de infração (o coletor guarda os números em "numero").
+  var ADVERSO = /AUTO DE INFRACAO|EMBARGO|NOTIFICACAO|SUSPENSAO|DEMOLICAO|APREENSAO|PENALIDADE|FISCALIZACAO/;
+  function ehDou(d) { return !!d && /^DOU3\|/.test(d.chave || ''); }
+  function adverso(d) { return !!d && (ADVERSO.test(semAcento(d.tipo_documento).toUpperCase()) || (ehDou(d) && !!String(d.numero || '').trim())); }
   // Bases como a do IBAMA gravam o município sem acento ("SAO GONCALO"): recoloca os acentos dos nomes do RJ.
   var ACENTO = { sao: 'São', joao: 'João', jose: 'José', goncalo: 'Gonçalo', niteroi: 'Niterói', petropolis: 'Petrópolis', itaborai: 'Itaboraí', marica: 'Maricá', mage: 'Magé', iguacu: 'Iguaçu',
     teresopolis: 'Teresópolis', macae: 'Macaé', itaguai: 'Itaguaí', seropedica: 'Seropédica', nilopolis: 'Nilópolis', buzios: 'Búzios', armacao: 'Armação', pirai: 'Piraí', valenca: 'Valença',
@@ -580,11 +643,11 @@
     var d = x.validos[0];
     var nome = String(x.e.razao_social || '').replace(/\s*\[CPF omitido\]/g, '').replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, '').replace(/\s{2,}/g, ' ').trim();
     var mun = d && d.municipio ? String(d.municipio).toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }).replace(/ (De|Da|Do|Dos|Das|E) /g, function (m) { return m.toLowerCase(); }).replace(/[A-Za-z]+/g, function (w) { return ACENTO[w.toLowerCase()] || w; }) : '';
-    var site = String(C.site || (/^https?:/.test(location.origin || '') && !/localhost|127\.0\.0\.1/.test(location.hostname) ? location.origin : 'https://ambientalcosta.netlify.app')).replace(/\/$/, '');
+    var site = String(C.site || (/^https?:/.test(location.origin || '') && !/localhost|127\.0\.0\.1/.test(location.hostname) ? location.origin : 'https://origemconsultoriaambiental.netlify.app')).replace(/\/$/, '');
     return {
       d: d, nome: nome, mun: mun, site: site,
-      adverso: !!(d && ADVERSO.test(d.tipo_documento || '')),
-      pagina: d && ADVERSO.test(d.tipo_documento || '') ? 'auto-de-infracao-ambiental.html' : 'licenciamento-ambiental-rj.html',
+      adverso: adverso(d),
+      pagina: adverso(d) ? 'auto-de-infracao-ambiental.html' : 'licenciamento-ambiental-rj.html',
       mes: d && /^\d{4}-\d{2}/.test(d.data_documento || '') ? ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+d.data_documento.slice(5, 7) - 1] + ' de ' + d.data_documento.slice(0, 4) : '',
       empresa: C.nomeEmpresa || 'Origem Consultoria Ambiental',
       crea: C.creaEmpresa || C.creaRegistro || '', rt: C.responsavelTecnico || '', rtCrea: C.creaResponsavel || ''
@@ -595,8 +658,13 @@
     var m = dadosMensagem(x), d = m.d, p = [];
     p.push('A ' + m.empresa + ' é uma empresa de engenharia e consultoria ambiental registrada no CREA-RJ' + (m.crea ? ' (registro nº ' + m.crea + ')' : '') +
       ', com atuação em todo o Estado do Rio de Janeiro.' + (m.rt ? ' Responsável técnica: ' + m.rt + (m.rtCrea ? ', CREA-RJ nº ' + m.rtCrea : '') + '.' : ''));
-    if (d) p.push('Em consulta a dados públicos ' + fonteCurta(d) + ', identificamos ' + (/^(notificação|penalidade|menção|licença|comunicação)/.test(tipoCurto(d.tipo_documento)) ? 'uma ' : 'um ') + tipoCurto(d.tipo_documento) + (d.numero ? ' nº ' + d.numero : '') + (m.mes ? ', de ' + m.mes : '') + ', em nome de sua empresa' + (m.mun ? ', no município de ' + m.mun : '') + '.' +
-      (m.adverso ? ' Um registro como esse não equivale a condenação, e há prazos e caminhos técnicos para respondê-lo.' : ''));
+    var autosDou = ehDou(d) ? String(d.numero || '').split('|').map(function (n) { return n.trim(); }).filter(Boolean) : [];
+    if (d) p.push((ehDou(d)
+      ? 'Em consulta ao Diário Oficial da União, identificamos uma publicação' + (m.mes ? ' de ' + m.mes : '') + ' que menciona sua empresa' +
+        (autosDou.length ? ' e se refere a auto' + (autosDou.length > 1 ? 's' : '') + ' de infração (nº ' + autosDou.join(', ') + ')' : '') + '.'
+      : 'Em consulta a dados públicos ' + fonteCurta(d) + ', identificamos ' + (/^(notificação|penalidade|menção|licença|comunicação|ação|publicação)/.test(tipoCurto(d.tipo_documento)) ? 'uma ' : 'um ') + tipoCurto(d.tipo_documento) + (d.numero ? ' nº ' + d.numero : '') + (m.mes ? ', de ' + m.mes : '') + ', em nome de sua empresa' + (m.mun ? ', no município de ' + m.mun : '') + '.') +
+      (!m.adverso ? '' : /^PENALIDADE/.test(semAcento(d.tipo_documento).toUpperCase()) ? ' Conforme a fase do processo, ainda pode haver prazos e caminhos técnicos para respondê-la.'
+        : ' Um registro como esse não equivale a condenação, e há prazos e caminhos técnicos para respondê-lo.'));
     p.push('Oferecemos uma avaliação inicial, sem compromisso: ' + (d ? 'a partir do número do documento' : 'a partir da atividade e do município') + ', indicamos os prazos aplicáveis, o caminho técnico e os documentos necessários, e apresentamos proposta com escopo, prazo e valor.');
     if (canal === 'email') p.push(d && m.adverso ? 'Atuamos na análise técnica do caso, em laudos e pareceres técnicos, no Projeto de Recuperação de Área Degradada (PRAD) e na regularização e no licenciamento da atividade.'
       : 'Atuamos em diagnóstico ambiental, licenciamento e renovação de licenças, regularização, cadastros no IBAMA e laudos técnicos.');   // no WhatsApp a mensagem fica curta: o link explica
@@ -605,21 +673,23 @@
   }
   function mensagemPadrao(x) {   // WhatsApp
     var m = dadosMensagem(x);
-    return masc((m.nome ? ['À ' + m.nome, ''] : []).concat('Prezados(as) Senhores(as),', '', corpoMensagem(x, 'whatsapp').join('\n\n'), '',
+    return masc((m.nome ? ['À ' + m.nome, ''] : []).concat('Prezados(as) Senhores(as),', '', 'Agradecemos a atenção e, conforme combinado, seguem as informações.', '', corpoMensagem(x, 'whatsapp').join('\n\n'), '',
       'Caso seja de interesse, podemos conversar por aqui mesmo ou agendar uma breve reunião.', '',
       'Atenciosamente,', m.empresa, '',
-      (m.d ? 'Dados públicos ' + fonteCurta(m.d) + ' e do cadastro do CNPJ.' : 'Contato obtido no cadastro público do CNPJ.') + ' Para não receber novos contatos, responda SAIR. Privacidade: ' + m.site + '/privacidade.html').join('\n'));
+      (m.d ? 'Dados públicos ' + fonteCurta(m.d) + ' e do cadastro do CNPJ. ' : '') + 'Para não receber novos contatos, responda SAIR. Privacidade: ' + m.site + '/privacidade.html').join('\n'));
   }
   function assuntoEmail(x) {
     var d = x.validos[0];
     return (C.nomeEmpresa || 'Origem Consultoria Ambiental') + ' | Avaliação técnica ambiental' + (d ? ' – ' + tipoCurto(d.tipo_documento).replace(/^./, function (c) { return c.toUpperCase(); }) + (d.numero ? ' nº ' + d.numero : '') : '');
   }
-  function mensagemEmail(x) {
+  // De onde veio o endereço de e-mail (transparência ao destinatário): cadastro do CNPJ, site da empresa ou contato anterior.
+  var ORIGEM_EMAIL = { cnpj: 'Este endereço de e-mail consta do cadastro público do CNPJ.', site: 'Este endereço de e-mail está publicado no site da empresa.', contato: 'Este endereço de e-mail nos foi informado em contato anterior.' };
+  function mensagemEmail(x, origem) {
     var m = dadosMensagem(x);
     return masc((m.nome ? ['À ' + m.nome, ''] : []).concat('Prezados(as) Senhores(as),', '', corpoMensagem(x, 'email').join('\n\n'), '',
       'Caso seja de interesse, basta responder a este e-mail para agendarmos uma breve conversa. Permanecemos à disposição para quaisquer esclarecimentos.', '',
       'Atenciosamente,', '', m.empresa, 'Engenharia e Consultoria Ambiental | CREA-RJ' + (m.crea ? ' nº ' + m.crea : ''), m.site + (C.email ? ' | ' + C.email : ''), '',
-      'Os dados mencionados acima são públicos e foram obtidos ' + (m.d ? 'nas bases abertas ' + fonteCurta(m.d) : 'em bases abertas oficiais') + ' e no cadastro do CNPJ. Caso não deseje receber novos contatos, basta responder a este e-mail com a palavra SAIR. Política de privacidade: ' + m.site + '/privacidade.html').join('\n'));
+      'Os dados mencionados acima são públicos e foram obtidos ' + (m.d ? 'nas bases abertas ' + fonteCurta(m.d) : 'em bases abertas oficiais') + ' e no cadastro do CNPJ. ' + (ORIGEM_EMAIL[origem] ? ORIGEM_EMAIL[origem] + ' ' : '') + 'Caso não deseje receber novos contatos, basta responder a este e-mail com a palavra SAIR. Política de privacidade: ' + m.site + '/privacidade.html').join('\n'));
   }
 
   function abrir(cnpj, alvo) {
@@ -641,14 +711,14 @@
         (sc ? lst('E-mail', sc.emails, function (m) { return '<a href="mailto:' + esc(m) + '">' + esc(m) + '</a>'; }) +
           lst('Telefone', sc.telefones, function (t) { return '<a href="tel:+55' + esc(t) + '">' + esc(fmtTel(t)) + '</a>'; }) +
           lst('WhatsApp', sc.whatsapp, function (t) { return '<a class="js-wa-g" data-tel="55' + esc(t) + '" href="#">' + esc(fmtTel(t)) + '</a>'; }) +
-          lst('Redes', sc.redes, function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>'; }) : '') + '</ul>';
+          lst('Redes', (sc.redes || []).filter(function (u) { return !/linkedin\.com\/in\//i.test(u); }), function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>'; }) : '') + '</ul>';
     }
     if (!bloq && (x.tels.length || e.email || e.site)) {
-      contato = '<h3>Contato (cadastro da Receita)</h3><ul class="tels">' + x.tels.map(function (t) {
+      contato = '<h3>Contato (cadastro da Receita)</h3><p class="nota">Primeiro contato por ligação ou e-mail. WhatsApp só depois que a empresa autorizar ou escrever primeiro (política do WhatsApp Business).</p><ul class="tels">' + x.tels.map(function (t) {
         return '<li><span>' + esc(fmtTel(t)) + '</span> <a class="btn btn-linha btn-sm" href="tel:+55' + t + '">Ligar</a>' +
           (celular(t) ? ' <a class="btn btn-wa btn-sm js-wa-g" data-tel="55' + t + '" href="#">WhatsApp</a>' : ' <small>fixo, sem WhatsApp</small>') + '</li>';
       }).join('') + '</ul>' + (e.email ? '<p><a href="mailto:' + esc(e.email) + '">' + esc(e.email) + '</a></p>' : '') +
-        siteHtml + '<label class="campo"><span>Mensagem sugerida (edite antes de enviar)</span><textarea id="g-msg" rows="12">' + esc(mensagemPadrao(x)) + '</textarea></label>';
+        siteHtml + '<label class="campo"><span>Mensagem para o WhatsApp, depois da autorização (edite antes de enviar)</span><textarea id="g-msg" rows="12">' + esc(mensagemPadrao(x)) + '</textarea></label>';
     }
 
     var autos = x.autos.map(function (a) {
@@ -718,7 +788,7 @@
       '<label class="campo"><span>Canal</span><select id="g-canal">' + opSel(CANAIS) + '</select></label></div>' +
       '<label class="campo"><span>Anotação</span><textarea id="g-nota" rows="2" placeholder="Ex.: falei com o setor ambiental, pediram proposta"></textarea></label>' +
       '<button class="btn btn-wa btn-sm" type="submit">Salvar registro</button> <small class="erro" id="g-erro" hidden></small></form>' +
-      (modo === 'supabase' && window.Funil ? '<p class="nota fn-ficha"><button type="button" class="btn btn-linha btn-sm" id="g-funil">Levar ao Funil de vendas</button> Quando a conversa avançar (diagnóstico, proposta, valor, fechamento), acompanhe pelo Funil.</p>' : '') +
+      (modo === 'supabase' && window.Funil && !bloq ? '<p class="nota fn-ficha"><button type="button" class="btn btn-linha btn-sm" id="g-funil">Levar ao Funil de vendas</button> Quando a conversa avançar (diagnóstico, proposta, valor, fechamento), acompanhe pelo Funil.</p>' : '') +
       '<h3>Histórico</h3><p class="nota">Editar ou excluir um registro muda o status e os grupos de Aprovados (o status vale pelo registro mais recente).</p><ul class="hist ed-lista">' + hist + '</ul>';
     var corpo = alvo || $('gaveta-corpo');
     corpo.innerHTML = (alvo ? '<div class="selos-l">' + selos(e) + '</div>' : '') +
@@ -748,11 +818,13 @@
       a.addEventListener('click', function (ev) {
         ev.preventDefault();
         var m = corpo.querySelector('#g-msg');
-        window.open('https://wa.me/' + a.getAttribute('data-tel') + '?text=' + encodeURIComponent(m ? m.value : mensagemPadrao(x)), '_blank', 'noopener');
+        var url = 'https://wa.me/' + a.getAttribute('data-tel') + '?text=' + encodeURIComponent(m ? m.value : mensagemPadrao(x));
+        if (waAut(x.e.cnpj)) window.open(url, '_blank', 'noopener'); else pedirAutWa(x.e.cnpj, url);
       });
     });
     if (alvo) return;
     if ($('g-funil')) $('g-funil').addEventListener('click', function () {
+      if (bloq) return;   // pediu SAIR: não vai para o Funil
       fechar();
       window.Funil.nova({ empresa: e.razao_social, cnpj: e.cnpj, municipio: e.municipio_sede || x.muns[0] || '', origem: 'radar', contato_tel: x.tels[0] ? fmtTel(x.tels[0]) : '' });
     });
@@ -842,6 +914,16 @@
       D.contatos.push(r.data[0]); return true;
     });
   }
+
+  // Funil de vendas: ao fechar uma oportunidade de empresa do Radar, registra "cliente" no histórico dela (uma vez só),
+  // para o cartão "Clientes" do topo, a ficha e o funil do Radar mostrarem o mesmo número (revisão de 30/11/2026).
+  window.PainelMarcarCliente = function (cnpj, nota) {
+    var d = String(cnpj || '').toUpperCase().replace(/[^0-9A-Z]/g, ''), k = null;
+    if (!d) return Promise.resolve(false);
+    Object.keys(porCnpj).some(function (c) { if (c.toUpperCase().replace(/[^0-9A-Z]/g, '') === d) { k = c; return true; } return false; });
+    if (!k || porCnpj[k].contatos.some(function (c) { return c.status === 'cliente'; })) return Promise.resolve(false);
+    return salvar({ cnpj: k, status: 'cliente', canal: 'Outro', nota: nota || 'Oportunidade fechada no Funil de vendas' }).then(function (ok) { if (ok) { indexar(); render(); } return ok; });
+  };
 
   // Aba Funil (funil.js): usa os dados que o painel já carregou, sem nova consulta.
   window.PainelDados = function () { return { lista: lista(), contatos: D.contatos, modo: modo, usuario: usuario, sb: modo === 'supabase' ? sb : null }; };

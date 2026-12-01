@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from coletar import Supabase, mascara as masc, log  # noqa: E402
 
 VOLTAS = [7, 14]
-SITE = 'https://ambientalcosta.netlify.app/area-restrita/'
+SITE = 'https://origemconsultoriaambiental.netlify.app/area-restrita/'
 PARA = os.environ.get('AVISO_PARA', 'origemconsultoriaambiental@gmail.com')
 
 

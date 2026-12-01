@@ -14,7 +14,7 @@ window.SITE_CONFIG = {
   creaRegistro: '',      // (nome antigo de creaEmpresa; continua valendo)
   responsavelTecnico: 'Camila Costa da Silva, Engenheira Ambiental e Sanitarista',
 
-  // Medição anônima de visitas e cliques (sem cookie, sem IP, sem nome). false desliga.
+  // Contagem de visitas e cliques sem identificar o visitante (sem cookie, sem IP, sem nome, só o dia). false desliga.
   // Só passa a contar depois de rodar supabase/11_funil_e_medicao.sql.
   medicao: true,
 

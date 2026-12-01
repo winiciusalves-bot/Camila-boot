@@ -5,9 +5,9 @@
 import datetime, html, json, os, re, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paginas_conteudo import PAGINAS, CONFERIDO_EM  # noqa: E402
+from paginas_conteudo import PAGINAS, CONFERIDO_EM, CONFERIDO_DESDE  # noqa: E402
 
-BASE = 'https://ambientalcosta.netlify.app'
+BASE = 'https://origemconsultoriaambiental.netlify.app'
 VERSAO = '20261130'          # muda quando CSS/JS mudam (força o navegador a buscar de novo)
 WHATSAPP = '5521999972926'
 EMAIL = 'origemconsultoriaambiental@gmail.com'
@@ -29,7 +29,7 @@ def ld(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 
-PROVEDOR = {'@type': 'ProfessionalService', 'name': EMPRESA, 'url': BASE + '/', 'telephone': '+55-21-99997-2926',
+PROVEDOR = {'@type': 'Organization', 'name': EMPRESA, 'url': BASE + '/', 'telephone': '+55-21-99997-2926',
             'email': EMAIL, 'areaServed': {'@type': 'State', 'name': 'Rio de Janeiro'}}
 
 # Ícone do WhatsApp e quadro de prazos: copiados da página inicial a cada geração (uma fonte só, sem cópia à mão).
@@ -140,7 +140,7 @@ def pagina(p):
   <div class="wrap pg-texto">
     <h2>Fontes</h2>
     <ul class="fontes">{fontes}</ul>
-    <p class="nota">Normas conferidas em {CONFERIDO_EM}. Conteúdo informativo: não substitui a análise do caso concreto nem a orientação jurídica, quando necessária.</p>
+    <p class="nota">Normas conferidas entre {CONFERIDO_DESDE} e {CONFERIDO_EM}. Conteúdo informativo: não substitui a análise do caso concreto nem a orientação jurídica, quando necessária.</p>
   </div>
 </section>
 </main>
@@ -180,17 +180,40 @@ def pagina(p):
 '''
 
 
+def lastmod_anteriores():
+    """Datas do sitemap.xml atual, por endereço (para só mudar a data da página que mudou de verdade)."""
+    try:
+        with open(os.path.join(SITE, 'sitemap.xml'), encoding='utf-8') as f:
+            return dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>', f.read()))
+    except OSError:
+        return {}
+
+
 def main():
     hoje = datetime.date.today().isoformat()
+    antes, datas = lastmod_anteriores(), {}
     for p in PAGINAS:
-        with open(os.path.join(SITE, p['arquivo']), 'w', encoding='utf-8', newline='\n') as f:
-            f.write(pagina(p).replace('\n\n\n', '\n\n'))
-        print('ok', p['arquivo'])
+        destino = os.path.join(SITE, p['arquivo'])
+        novo = pagina(p).replace('\n\n\n', '\n\n')
+        try:
+            with open(destino, encoding='utf-8') as f:
+                igual = f.read() == novo
+        except OSError:
+            igual = False
+        loc = '%s/%s' % (BASE, p['arquivo'])
+        # lastmod verdadeiro: a data só muda quando o HTML gerado muda (revisão de 30/11/2026)
+        datas[p['arquivo']] = antes.get(loc, hoje) if igual else hoje
+        if not igual:
+            with open(destino, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(novo)
+        print('ok' if not igual else 'igual', p['arquivo'])
+    # A página inicial (index.html) não é gerada aqui: vai sem lastmod, para não informar data falsa.
     urls = [('', '1.0')] + [(p['arquivo'], p.get('prioridade', '0.7')) for p in PAGINAS if not p.get('noindex')]
     with open(os.path.join(SITE, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u, pr in urls:
-            f.write('  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n' % (BASE, u, hoje, pr))
+            lm = datas.get(u)
+            f.write('  <url><loc>%s/%s</loc>%s<priority>%s</priority></url>\n' % (BASE, u, '<lastmod>%s</lastmod>' % lm if lm else '', pr))
         f.write('</urlset>\n')
     with open(os.path.join(SITE, 'robots.txt'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('User-agent: *\nAllow: /\nDisallow: /area-restrita/\n\nSitemap: %s/sitemap.xml\n' % BASE)

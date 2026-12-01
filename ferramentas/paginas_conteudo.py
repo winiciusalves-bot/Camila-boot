@@ -5,6 +5,7 @@
 # Tabela de prazos de autos: copiada da página inicial (conferida em 06/11/2026).
 
 CONFERIDO_EM = '30/11/2026'
+CONFERIDO_DESDE = '06/11/2026'   # normas estaduais do RJ, quadro de prazos e Lei 9.784 foram conferidos em 06 e 07/11/2026
 
 L15190 = '<a href="https://normas.leg.br/?urn=urn:lex:br:federal:lei:2025-08-08;15190" target="_blank" rel="noopener">Lei 15.190/2025 (Lei Geral do Licenciamento Ambiental)</a>, em vigor desde 04/02/2026'
 LC140 = '<a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp140.htm" target="_blank" rel="noopener">Lei Complementar 140/2011</a>'
@@ -25,7 +26,7 @@ PAGINAS = [
         descricao='Quem licencia cada atividade no Rio de Janeiro, os tipos de licença da Lei Geral do Licenciamento e como a Origem conduz o processo no INEA e nas prefeituras.',
         migalha='Licenciamento ambiental no RJ', sobre='Licenciamento ambiental', servico='Licenciamento ambiental',
         h1='Licenciamento ambiental no Rio de Janeiro: quem licencia, quais licenças e como começar',
-        lead='Atividades que utilizam recursos ambientais ou podem causar poluição dependem, em regra, de licenciamento prévio. A Origem identifica o órgão competente, o tipo de licença e os estudos exigidos, e conduz o processo até a emissão da licença.',
+        lead='Atividades que utilizam recursos ambientais ou podem causar poluição dependem, em regra, de licenciamento prévio. A Origem identifica o órgão competente, o tipo de licença e os estudos exigidos, e conduz o processo até a decisão do órgão.',
         msg='Olá, Origem Consultoria Ambiental. Gostaria de uma avaliação sobre o licenciamento ambiental da minha empresa.',
         resumo=[
             ('3 esferas', 'Prefeitura, INEA ou IBAMA, conforme o impacto e a localização da atividade.', 'Lei Complementar 140/2011, arts. 7º, 8º e 9º'),
@@ -126,15 +127,15 @@ PAGINAS = [
     # ------------------------------------------------------------------ LOC
     dict(
         arquivo='licenca-de-operacao-corretiva.html', prioridade='0.8',
-        titulo='Licença de Operação Corretiva (LOC) no RJ: regularize a atividade sem licença | Origem',
-        descricao='A LOC regulariza a atividade que já funciona sem licença ambiental. Veja o que preveem a Lei 15.190/2025 e o Decreto estadual 50.473/2026 e como a Origem conduz o licenciamento corretivo.',
+        titulo='Licença de Operação Corretiva (LOC) no RJ: regularização de atividade que já operava sem licença | Origem',
+        descricao='A LOC regulariza a atividade que já operava sem licença ambiental na data de corte (08/08/2025 na lei geral; 08/12/2025 no licenciamento estadual do RJ). Veja o que preveem a Lei 15.190/2025 e o Decreto estadual 50.473/2026.',
         migalha='Regularização: LOC', sobre='Regularização', servico='Licenciamento ambiental corretivo (LOC)',
-        h1='Licença de Operação Corretiva (LOC): o caminho para regularizar a atividade que funciona sem licença',
-        lead='A Lei Geral do Licenciamento criou a LOC para regularizar atividades que já operam sem licença válida. No Rio de Janeiro, o Decreto estadual 50.473/2026 também prevê a LOC no licenciamento estadual.',
-        msg='Olá, Origem Consultoria Ambiental. Minha empresa funciona sem licença ambiental válida e gostaria de avaliar a regularização.',
+        h1='Licença de Operação Corretiva (LOC): regularização de atividades que já operavam sem licença',
+        lead='A Lei Geral do Licenciamento criou a LOC para regularizar atividades que, na data da sua publicação (08/08/2025), já operavam sem licença válida. No Rio de Janeiro, o Decreto estadual 50.473/2026 prevê a LOC no licenciamento estadual para empreendimentos que já operavam sem licença em 08/12/2025. As demais atividades seguem o licenciamento comum.',
+        msg='Olá, Origem Consultoria Ambiental. Gostaria de avaliar a regularização ambiental da minha empresa.',
         resumo=[
             ('LOC', 'licença do licenciamento corretivo, com Relatório e Plano de Controle Ambiental.', 'Lei 15.190/2025, arts. 5º e 26'),
-            ('Espontâneo', 'O pedido espontâneo, com todas as exigências cumpridas, extingue a punibilidade do crime de funcionar sem licença.', 'Lei 15.190/2025, art. 26, § 5º'),
+            ('Espontâneo', 'Nas hipóteses do caput do art. 26, o pedido espontâneo, com todas as exigências cumpridas, extingue a punibilidade do crime de funcionar sem licença. Não vale no caso do § 9º.', 'Lei 15.190/2025, art. 26, §§ 5º e 9º'),
             ('No RJ', 'para empreendimentos que já operavam sem licença em 08/12/2025, por pedido espontâneo.', 'Decreto estadual 50.473/2026'),
         ],
         corpo='''<h2>O que é o licenciamento corretivo</h2>
@@ -162,7 +163,7 @@ PAGINAS = [
 <li><strong>Protocolo e compromisso</strong>Pedido ao órgão, termo de compromisso quando exigido e controle das condicionantes.</li>
 </ol>''',
         faq=[
-            ('Minha empresa nunca teve licença. Ainda dá para regularizar?', 'Em muitos casos, sim: pela LOC, se a atividade se enquadrar no licenciamento corretivo, ou pelo licenciamento comum. A viabilidade depende da atividade, da localização e das normas aplicáveis (Lei 15.190/2025, art. 26).'),
+            ('Minha empresa nunca teve licença. Ainda dá para regularizar?', 'Em muitos casos, sim: pela LOC, se a atividade já operava sem licença na data de corte e se enquadrar no licenciamento corretivo, ou pelo licenciamento comum. A viabilidade depende da atividade, da localização e das normas aplicáveis (Lei 15.190/2025, art. 26).'),
             ('A LOC substitui a Licença de Operação?', 'Não de forma definitiva. Durante a vigência da LOC, o empreendedor deve solicitar a Licença de Operação conforme os prazos e os procedimentos do órgão (Lei 15.190/2025, art. 26, § 10).'),
         ],
         fontes=[L15190 + ', arts. 5º e 26 (o art. 26 tem parágrafos restabelecidos pela derrubada de vetos; texto conferido no normas.leg.br e no compilado do Planalto).', L9605 + ', art. 60.', DRJ + '.'],
@@ -179,7 +180,7 @@ PAGINAS = [
         resumo=[
             ('31/03', 'prazo anual de entrega do relatório das atividades do ano anterior.', 'Lei 6.938/1981, art. 17-C, § 1º'),
             ('20%', 'da TCFA devida: multa por não entregar o relatório.', 'Lei 6.938/1981, art. 17-C, § 2º'),
-            ('Trimestral', 'A TCFA vence no último dia útil de cada trimestre e é paga até o 5º dia útil do mês seguinte.', 'Lei 6.938/1981, art. 17-G'),
+            ('Trimestral', 'A TCFA é devida no último dia útil de cada trimestre e deve ser recolhida até o 5º dia útil do mês seguinte.', 'Lei 6.938/1981, art. 17-G'),
         ],
         corpo='''<h2>O que é o CTF</h2>
 <p>O Cadastro Técnico Federal de Atividades Potencialmente Poluidoras ou Utilizadoras de Recursos Ambientais, administrado pelo IBAMA, é de registro obrigatório para pessoas físicas ou jurídicas que se dedicam a atividades potencialmente poluidoras, à extração, produção, transporte e comercialização de produtos potencialmente perigosos ao meio ambiente, ou a produtos e subprodutos da fauna e da flora.<span class="ref">Lei 6.938/1981, art. 17, II</span></p>
@@ -212,7 +213,7 @@ PAGINAS = [
         descricao='Recebeu um auto de infração ambiental? Veja os prazos de defesa e de recurso no IBAMA e no INEA, a conversão de multa e o que a defesa técnica examina.',
         migalha='Autos de infração', sobre='Autos de infração e recursos', servico='Defesa técnica em auto de infração ambiental',
         h1='Auto de infração ambiental: prazos de defesa, recurso e conversão de multa',
-        lead='O prazo de defesa começa a contar na ciência do auto. A Origem analisa o auto, reúne a documentação técnica e prepara a defesa técnica e o recurso no IBAMA, no INEA e nos municípios.',
+        lead='O prazo de defesa começa a contar na ciência do auto. A Origem analisa o auto, reúne a documentação técnica e prepara a parte técnica da defesa e do recurso no IBAMA, no INEA e nos municípios.',
         msg='Olá, Origem Consultoria Ambiental. Recebi um auto de infração ambiental e gostaria de solicitar uma análise técnica.',
         rotulo='Solicitar análise do auto',
         resumo=[
@@ -230,21 +231,21 @@ PAGINAS = [
 
 <h2>O que a defesa técnica examina</h2>
 <ul class="lista-ok">
-<li>A descrição do fato, o enquadramento legal e a identificação correta da empresa autuada (CNPJ e razão social).</li>
+<li>A descrição do fato e a identificação correta da empresa autuada (CNPJ e razão social).</li>
 <li>As licenças, os cadastros e os documentos existentes na data da autuação.</li>
 <li>Laudos e provas técnicas que esclareçam o fato.</li>
 <li>As medidas de regularização que podem ser adotadas desde já.</li>
-<li>Conversão da multa, parcelamento e prescrição, quando cabíveis.</li>
+<li>Os pedidos de conversão da multa e de parcelamento, quando cabíveis.</li>
 </ul>
-<p>No processo administrativo, a empresa pode se defender por conta própria ou por quem indicar; a assistência de advogado é facultativa nessa fase (Lei 9.784/1999, art. 3º, IV). Quando o caso exige medida judicial, indicamos advogado parceiro.</p>''',
+<p>No processo administrativo federal (IBAMA), a empresa pode se defender por conta própria ou por quem indicar; a assistência de advogado é facultativa (Lei 9.784/1999, art. 3º, IV). No INEA e nos municípios valem as normas de processo de cada ente. A Origem cuida da parte técnica. Questões jurídicas, como o enquadramento legal, nulidades e prescrição, e eventual medida judicial ficam com advogado; se a empresa não tiver um, podemos indicar.</p>''',
         faq=[
-            ('O prazo de defesa foi perdido. Ainda há providências possíveis?', 'Depende da fase do processo. Ainda pode haver alegações finais, recurso, pedido de conversão, parcelamento ou questões como a prescrição (Lei 9.873/1999). Recomenda-se uma análise do processo.'),
+            ('O prazo de defesa foi perdido. Ainda há providências possíveis?', 'Depende da fase do processo. Ainda pode haver alegações finais, recurso, pedido de conversão, parcelamento ou questões jurídicas como a prescrição (na esfera federal, Lei 9.873/1999). Recomenda-se examinar o processo: a parte técnica conosco e as questões jurídicas com advogado.'),
             ('É possível converter a multa em serviços ambientais?', 'Na esfera federal, a conversão da multa em serviços de preservação, melhoria e recuperação ambiental está prevista no Decreto 6.514/2008, com descontos maiores quando o pedido é feito junto com a defesa.'),
             ('Minha empresa aparece na consulta pública do IBAMA. O que isso significa?', 'Que o IBAMA publicou em dados abertos um auto em nome daquele CNPJ. Recomenda-se conferir o número do auto e a situação do processo. Eventual erro de dados também pode ser apontado na defesa.'),
         ],
         fontes=[
             '<a href="https://www2.camara.leg.br/legin/fed/decret/2023/decreto-11373-1-janeiro-2023-793607-publicacaooriginal-166723-pe.html" target="_blank" rel="noopener">Decreto 11.373/2023</a> (altera o ' + D6514 + ', arts. 142, 142-A e 143).',
-            L9605 + ', art. 71; Lei 9.873/1999; <a href="https://www.planalto.gov.br/ccivil_03/leis/l9784.htm" target="_blank" rel="noopener">Lei 9.784/1999</a>, art. 3º, IV.',
+            L9605 + ', art. 71; Lei 9.873/1999 e <a href="https://www.planalto.gov.br/ccivil_03/leis/l9784.htm" target="_blank" rel="noopener">Lei 9.784/1999</a>, art. 3º, IV (esfera federal).',
             '<a href="https://www.inea.rj.gov.br/wp-content/uploads/2025/04/SEI_75485419_Parecer_125.pdf" target="_blank" rel="noopener">Parecer INEA 125</a> (cita a Lei estadual 3.467/2000 e os Decretos estaduais 46.619/2019 e 48.690/2023).',
             '<a href="https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-auto-de-infracao" target="_blank" rel="noopener">IBAMA Dados Abertos: autos de infração</a>.',
         ],
@@ -295,7 +296,7 @@ PAGINAS = [
     dict(
         arquivo='privacidade.html', prioridade='0.3',
         titulo='Política de privacidade | Origem Consultoria Ambiental',
-        descricao='Como a Origem Consultoria Ambiental trata dados pessoais: contato pelo site, medição anônima de visitas, prospecção com dados públicos de empresas e direitos do titular (LGPD).',
+        descricao='Como a Origem Consultoria Ambiental trata dados pessoais: contato pelo site, contagem de visitas sem identificação, contato comercial com dados públicos de empresas e direitos do titular (LGPD).',
         migalha='Privacidade', sobre='LGPD',
         h1='Política de privacidade',
         lead='Explicamos aqui quais dados tratamos, para quê, com qual fundamento na Lei Geral de Proteção de Dados (Lei 13.709/2018) e como você exerce os seus direitos.',
@@ -311,20 +312,21 @@ PAGINAS = [
 <p>Ao escrever pelo WhatsApp, por e-mail ou pelo formulário do site (que apenas abre o WhatsApp com a mensagem redigida), tratamos os dados que você envia, como nome, empresa, CNPJ, telefone e a descrição da demanda, para responder e, se for o caso, preparar proposta e prestar o serviço.</p>
 <p><strong>Fundamento:</strong> procedimentos preliminares e execução de contrato, a pedido do titular (LGPD, art. 7º, V). Os dados digitados no formulário não ficam guardados no site: a mensagem só é enviada quando você a confirma no WhatsApp.</p>
 
-<h2>2. Contagem anônima de visitas</h2>
-<p>O site conta visitas e cliques nos botões de contato, para sabermos quais páginas e canais funcionam. Gravamos apenas o tipo do evento (visita, clique no WhatsApp, no e-mail ou no telefone, envio do formulário), a página, a origem da visita (o site que trouxe o visitante ou o parâmetro de campanha do link), a campanha e se o aparelho é celular ou computador.</p>
-<p>Essa contagem não usa cookies e não guarda endereço IP, nome ou telefone. O armazenamento da própria aba do navegador (sessionStorage) guarda a origem da visita só enquanto a aba estiver aberta. Não contamos a visita de quem ativou no navegador a opção "Não rastrear" ou o Global Privacy Control. Registros com mais de 400 dias são apagados periodicamente.</p>
+<h2>2. Contagem de visitas, sem identificar o visitante</h2>
+<p>O site conta visitas e cliques nos botões de contato, para sabermos quais páginas e canais funcionam. Gravamos apenas o tipo do evento (visita, clique no WhatsApp, no e-mail ou no telefone, envio do formulário), a página, a origem da visita (o site que trouxe o visitante ou o parâmetro de campanha do link), a campanha, se o aparelho é celular ou computador e o dia (sem a hora). A visita é contada uma vez por aba do navegador, na página de entrada.</p>
+<p>A tabela da contagem não usa cookies e não guarda endereço IP, nome ou telefone. Como em qualquer site, o endereço IP e o tipo de navegador chegam aos nossos provedores (Netlify, Supabase e Google Fonts) e ficam por pouco tempo nos registros técnicos deles; não usamos esses registros para identificar visitantes e não cruzamos a contagem com a nossa lista de contatos. A origem e a campanha da visita, e a marca de que a visita já foi contada, ficam no armazenamento da própria aba do navegador (sessionStorage) só enquanto a aba estiver aberta. Se você pedir para não ser contado, essa escolha fica guardada no seu navegador (localStorage) até você apagar os dados do site. Não contamos a visita de quem ativou no navegador a opção "Não rastrear" ou o Global Privacy Control. Registros com mais de 400 dias são apagados automaticamente.</p>
 <p><strong>Fundamento:</strong> legítimo interesse em medir o alcance do site, com dados mínimos (LGPD, art. 7º, IX, e art. 10).</p>
 <div class="pg-opcao"><button type="button" class="btn btn-linha btn-sm" id="priv-desligar">Não contar minhas visitas neste navegador</button><button type="button" class="btn btn-linha btn-sm" id="priv-ligar" hidden>Voltar a contar minhas visitas</button><output id="priv-estado" aria-live="polite"></output></div>
 
 <h2>3. Contato comercial com empresas, a partir de dados públicos</h2>
-<p>Para oferecer serviços de regularização ambiental, a Origem consulta dados públicos de empresas: atos de fiscalização divulgados por órgãos ambientais (como os dados abertos do IBAMA e os diários oficiais) e os dados cadastrais do CNPJ (razão social, endereço, telefone e e-mail informados à Receita Federal). Com eles, podemos enviar uma mensagem comercial à empresa.</p>
+<p>Para oferecer serviços de regularização ambiental, a Origem consulta dados públicos de empresas: atos de fiscalização e de licenciamento divulgados por órgãos públicos (como os dados abertos do IBAMA, o Diário Eletrônico do INEA e os diários oficiais) e os dados do cadastro do CNPJ na Receita Federal (razão social, endereço, telefone, e-mail e quadro de sócios e administradores). Também consultamos os contatos que a própria empresa publica no seu site e, no Registro.br, se o domínio do site pertence à empresa. Quando conversamos com a empresa, anotamos o nome e o cargo de quem nos atendeu e os contatos que ela nos indicar.</p>
+<p>Com esses dados, podemos ligar para a empresa ou enviar uma mensagem comercial por e-mail. Pelo WhatsApp, só escrevemos depois que a empresa autoriza ou quando ela nos procura primeiro.</p>
 <ul>
 <li><strong>Fundamento:</strong> legítimo interesse, para apoio e promoção das atividades da empresa (LGPD, art. 7º, IX, e art. 10, I), considerando a finalidade, a boa-fé e o interesse público que justificaram a divulgação desses dados (art. 7º, § 3º).</li>
-<li><strong>Dados mínimos:</strong> usamos só os dados de contato da empresa e o ato público que motivou o contato (art. 10, § 1º). Não usamos CPF: quando ele aparece em documento público, fica mascarado.</li>
+<li><strong>Dados mínimos:</strong> o contato é feito pelos canais da empresa (cadastro do CNPJ, site da empresa ou contato indicado por ela) e a mensagem cita só o ato público que a motivou (art. 10, § 1º). O quadro de sócios serve apenas para sabermos quem responde pela empresa. Não usamos CPF: quando ele aparece em documento público, fica mascarado.</li>
 <li><strong>MEI e empresário individual:</strong> nesses casos o contato pode identificar uma pessoa; usamos só o necessário para a mensagem comercial.</li>
 <li><strong>Para não receber mensagens:</strong> responda "SAIR" ou escreva para o nosso e-mail. Registramos o pedido e não enviamos novas mensagens.</li>
-<li><strong>Descarte:</strong> empresas descartadas na nossa triagem têm autos, embargos e dados cadastrais apagados do sistema em até 45 dias; fica só o CNPJ marcado, para não serem contatadas de novo.</li>
+<li><strong>Descarte:</strong> empresas descartadas na nossa triagem, ou que não responderem depois de três tentativas, ficam marcadas para não serem contatadas de novo.</li>
 </ul>
 <p>Uma autuação divulgada pelo órgão não significa condenação, e as nossas mensagens não afirmam irregularidade da empresa.</p>
 
@@ -337,7 +339,7 @@ PAGINAS = [
 <h2>Por quanto tempo guardamos</h2>
 <ul>
 <li>Conversas e dados de clientes: enquanto durar o atendimento e pelo prazo necessário para cumprir obrigações legais e exercer direitos.</li>
-<li>Dados de contato comercial: enquanto houver interesse comercial legítimo; pedidos para não receber mensagens são mantidos para serem respeitados.</li>
+<li>Dados de contato comercial e oportunidades de negócio: até 12 meses depois do último contato, quando não houver negócio em andamento; a exclusão é feita na revisão mensal da equipe. Dos pedidos para não receber mensagens, guardamos só o necessário para respeitá-los (CNPJ e o telefone ou e-mail indicado).</li>
 <li>Contagem de visitas: até cerca de 400 dias.</li>
 </ul>
 

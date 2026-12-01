@@ -2,12 +2,15 @@
 // 1) Funil do Radar: quantas empresas autuadas passaram por cada etapa (conferência, contato, resposta, reunião, cliente).
 // 2) Oportunidades de TODOS os canais (Radar, site, indicação de contador, Google, Sebrae...), com proposta, valor fechado,
 //    contrato mensal, motivo da perda e próximo passo. Tabela oportunidades (supabase/11_funil_e_medicao.sql).
-// 3) Medição do site: visitas e cliques contados sem identificar o visitante (tabela site_eventos, mesmo SQL).
-// Nada aqui mexe nos dados da coleta. CPF digitado por engano sai mascarado.
+// 3) Medição do site: visitas e cliques contados sem identificar o visitante (tabela site_eventos, mesmo SQL),
+//    somados no banco pela função resumo_site (sem o teto de 1.000 linhas por pedido).
+// Nada aqui mexe nos dados da coleta. CPF digitado por engano sai mascarado (menos no campo de telefone, que é validado como telefone).
+// Terceira frente da revisão (30/11/2026): CNPJ alfanumérico, telefone validado, trava contra salvar por cima de alteração
+// feita em outra aba, mensalidade com data de fim, funil do Radar só entre as aprovadas.
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var sb = null, L = [], okOp = null, EV = [], okEv = null, ligado = false, carregando = false, editando = null, pre = null, aviso = '';
+  var sb = null, L = [], okOp = null, RES = null, okEv = null, ligado = false, carregando = false, carregadoEm = 0, editando = null, pre = null, aviso = '';
   var META_SEMANA = 20;   // abordagens por semana sugeridas na revisão de 30/11/2026 (dá para mudar no botão da meta)
   try { META_SEMANA = +localStorage.getItem('fn_meta') || META_SEMANA; } catch (e) {}
 
@@ -26,19 +29,63 @@
   function hoje() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function cpfOk(c) { if (/^(\d)\1+$/.test(c)) return false; for (var n = 9; n <= 10; n++) { var s = 0; for (var i = 0; i < n; i++) s += +c[i] * (n + 1 - i); if ((s * 10) % 11 % 10 !== +c[n]) return false; } return true; }
-  function masc(t) { return String(t == null ? '' : t).replace(/(^|[^\d./-])(\d{3})\.?(\d{3})\.?(\d{3})-?(\d{2})(?!\d|[./-]\d)/g, function (m, a, b, c, d, e) { return cpfOk(b + c + d + e) ? a + '[CPF omitido]' : m; }); }
+  // CPF: as mesmas três regras do coletor (coletor/coletar.py, função mascara), iguais em painel.js e funil.js:
+  // (1) depois do rótulo "CPF" mascara sempre; (2) o formato 000.000.000-00 mascara sempre, mesmo com dígito errado;
+  // (3) 11 dígitos com DV de CPF válido, com ponto, espaço ou traço como separador. Defesa extra: a coleta já mascara.
+  function masc(t) {
+    return String(t == null ? '' : t)
+      .replace(/(C\.?\s?P\.?\s?F\.?\s*(?:\/MF)?\s*(?:n[ºo°.]*)?\s*[:-]?\s*)[\d.\s\/-]{9,16}\d/gi, '$1[CPF omitido]')
+      .replace(/(^|[^\d.\/-])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d\/-])/g, '$1[CPF omitido]')
+      .replace(/(^|[^\d.\/-])(\d{3})[.\s]?(\d{3})[.\s]?(\d{3})[-.\s]?(\d{2})(?!\d|[.\/-]\d)/g, function (m, a, b, c, d, e) { return cpfOk(b + c + d + e) ? a + '[CPF omitido]' : m; });
+  }
+  // CNPJ, inclusive o alfanumérico (Receita Federal, inscrições a partir de julho de 2026): 12 posições com letra maiúscula
+  // ou número e 2 dígitos verificadores numéricos. Valor de cada caractere = código ASCII menos 48 (manual do DV da Receita);
+  // para CNPJ só com números o cálculo é o de sempre. Ex.: 12.ABC.345/01DE-35 e 11.222.333/0001-81 são válidos.
+  function cnpjChave(c) { return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
   function cnpjOk(c) {
-    c = String(c || '').replace(/\D/g, '');
-    if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false;
-    function d(b, p) { var s = 0; for (var i = 0; i < p.length; i++) s += +b[i] * p[i]; var r = s % 11; return r < 2 ? 0 : 11 - r; }
+    c = cnpjChave(c);
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(c) || /^(\d)\1+$/.test(c)) return false;
+    function d(b, p) { var s = 0; for (var i = 0; i < p.length; i++) s += (b.charCodeAt(i) - 48) * p[i]; var r = s % 11; return r < 2 ? 0 : 11 - r; }
     var p1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     return d(c, p1) === +c[12] && d(c, [6].concat(p1)) === +c[13];
   }
-  function fmtCnpj(c) { c = String(c || '').replace(/\D/g, ''); return c.length === 14 ? c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : c; }
-  // "1.500,00", "1500", "R$ 1.500" -> 1500; vazio -> null; texto inválido -> NaN
+  function fmtCnpj(c) { c = cnpjChave(c); return c.length === 14 ? c.replace(/^(.{2})(.{3})(.{3})(.{4})(\d{2})$/, '$1.$2.$3/$4-$5') : c; }
+  function mascaraCnpj(v) {   // formata enquanto digita: 12.ABC.345/01DE-35
+    var g = [2, 3, 3, 4, 2], sep = ['.', '.', '/', '-'], out = '', i = 0;
+    for (var k = 0; k < g.length && i < v.length; k++) { if (k) out += sep[k - 1]; out += v.slice(i, i + g[k]); i += g[k]; }
+    return out;
+  }
+  // Telefone: grava formatado, ex. (21) 99999-0000; aceita mais de um, separado por "/". Não passa pela máscara de CPF,
+  // que apagava celular de 11 dígitos digitado sem pontuação (cerca de 1 em cada 100 números).
+  function telDigitos(t) {
+    var d = String(t || '').replace(/\D/g, '');
+    if (d.length >= 12 && d.slice(0, 2) === '55') d = d.slice(2);          // +55
+    if ((d.length === 11 || d.length === 12) && d[0] === '0') d = d.slice(1); // 0 antes do DDD
+    return d;
+  }
+  function fmtTel1(t) {
+    var d = telDigitos(t);
+    if (d.length === 11 && /^[1-9]{2}9/.test(d)) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    if (d.length === 10 && /^[1-9]{2}[2-8]/.test(d)) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return null;
+  }
+  function lerTels(s) {
+    var ok = [], ruins = [];
+    String(s || '').split(/[\/;,]/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (p) {
+      var f = fmtTel1(p), d = p.replace(/\D/g, '');
+      if (f) ok.push(f); else if (/^0[3589]00\d{6,7}$/.test(d)) ok.push(d.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3')); else ruins.push(p);
+    });
+    return { txt: ok.join(' / ') || null, erro: ruins.length ? 'Telefone não reconhecido: ' + ruins.join(', ') + ' (use DDD e número, ex.: (21) 99999-0000; separe dois números com /).' : '' };
+  }
+  function telLink(t) {   // primeiro número, só se tiver DDD e 10 ou 11 dígitos
+    var d = telDigitos(String(t || '').split(/[\/;,]/)[0]);
+    return /^[1-9]{2}\d{8,9}$/.test(d) ? 'tel:+55' + d : '';
+  }
+  // "1.500,00", "1500", "R$ 1.500" -> 1500; vazio -> null; texto inválido -> NaN.
+  // "1,500.00" (formato americano) e duas vírgulas são recusados, para não gravar 1,50 no lugar de 1.500,00.
   function valor(s) {
     s = String(s || '').replace(/R\$|\s/g, ''); if (!s) return null;
-    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    if (s.indexOf(',') >= 0) { if (/,.*[.,]/.test(s)) return NaN; s = s.replace(/\./g, '').replace(',', '.'); }
     else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
     var n = Number(s); return isNaN(n) || n < 0 ? NaN : Math.round(n * 100) / 100;
   }
@@ -46,17 +93,28 @@
   function faltaTabela(err) { return !!err && (err.code === '42P01' || err.code === 'PGRST205' || /does not exist|schema cache/i.test(err.message || '')); }
 
   // ---------- Carregar ----------
+  // O Supabase devolve no máximo 1.000 linhas por pedido: as oportunidades vêm em páginas.
+  function todasOp() {
+    var out = [];
+    function pag(i) {
+      return sb.from('oportunidades').select('*').order('id', { ascending: false }).range(i, i + 999).then(function (r) {
+        if (r.error) return r;
+        out = out.concat(r.data || []);
+        return r.data && r.data.length === 1000 ? pag(i + 1000) : { data: out };
+      });
+    }
+    return pag(0);
+  }
   function carregar() {
     if (carregando || !sb) return; carregando = true;
     $('fn-info').textContent = 'Carregando…';
-    var desde = new Date(Date.now() - 90 * 864e5).toISOString();
     Promise.all([
-      sb.from('oportunidades').select('*').order('criado_em', { ascending: false }).range(0, 1999),
-      sb.from('site_eventos').select('criado_em,tipo,pagina,origem,campanha,dispositivo').gte('criado_em', desde).order('criado_em', { ascending: false }).range(0, 9999)
+      todasOp(),
+      sb.rpc('resumo_site', { p_dias: 30 })   // a contagem vem somada pelo banco (supabase/11)
     ]).then(function (r) {
-      carregando = false; $('fn-info').textContent = '';
+      carregando = false; carregadoEm = Date.now(); $('fn-info').textContent = '';
       if (r[0].error) { okOp = false; aviso = faltaTabela(r[0].error) ? 'sql' : r[0].error.message; } else { okOp = true; L = r[0].data; }
-      if (r[1].error) { okEv = false; } else { okEv = true; EV = r[1].data; }
+      if (r[1].error || !r[1].data) { okEv = false; } else { okEv = true; RES = r[1].data; }
       render();
       if (pre && okOp) { var p = pre; pre = null; nova(p); }
     }, function (e) { carregando = false; $('fn-info').textContent = 'Erro ao carregar: ' + (e && e.message || e); });
@@ -67,15 +125,22 @@
     var P = window.PainelDados ? window.PainelDados() : null;
     if (!P) return '<p class="nota">Os dados do Radar aparecem depois que o painel carrega.</p>';
     var l = P.lista, tem = function (x, sts) { return x.contatos.some(function (c) { return sts.indexOf(c.status) >= 0; }); };
+    // Cliente = registro "cliente" no histórico OU oportunidade fechada com o mesmo CNPJ (aba Oportunidades).
+    var fechados = {}; L.forEach(function (o) { if (o.etapa === 'fechado' && o.cnpj) fechados[cnpjChave(o.cnpj)] = 1; });
+    var cli = function (x) { return tem(x, ['cliente']) || !!fechados[cnpjChave(x.e.cnpj)]; };
+    var contatou = function (x) { return tem(x, ['contatado', 'respondeu', 'reuniao', 'cliente', 'sem_interesse']) || cli(x); };
+    // Da etapa "Contatadas" em diante, só as aprovadas na Conferência: cada barra é parte da anterior.
+    var aprov = l.filter(function (x) { return x.tri === 'aprovado'; });
     var et = [
       ['Empresas no painel', l.length, 'autuadas pelo IBAMA, INEA ou diário oficial (já sem baixadas e órgãos públicos)'],
       ['Conferidas', l.filter(function (x) { return x.tri === 'aprovado' || x.tri === 'reprovado'; }).length, '✓ ou ✕ na Conferência'],
-      ['Aprovadas', l.filter(function (x) { return x.tri === 'aprovado'; }).length, 'marcadas para contato'],
-      ['Contatadas', l.filter(function (x) { return tem(x, ['contatado', 'respondeu', 'reuniao', 'cliente', 'sem_interesse']); }).length, 'ao menos uma mensagem ou ligação registrada'],
-      ['Responderam', l.filter(function (x) { return tem(x, ['respondeu', 'reuniao', 'cliente', 'sem_interesse']); }).length, 'inclui quem disse não ter interesse'],
-      ['Reunião', l.filter(function (x) { return tem(x, ['reuniao', 'cliente']); }).length, 'reunião marcada'],
-      ['Clientes', l.filter(function (x) { return tem(x, ['cliente']); }).length, 'viraram cliente']
+      ['Aprovadas', aprov.length, 'marcadas para contato'],
+      ['Contatadas', aprov.filter(contatou).length, 'aprovadas com ao menos uma mensagem ou ligação registrada'],
+      ['Responderam', aprov.filter(function (x) { return tem(x, ['respondeu', 'reuniao', 'cliente', 'sem_interesse']) || cli(x); }).length, 'inclui quem disse não ter interesse'],
+      ['Reunião', aprov.filter(function (x) { return tem(x, ['reuniao', 'cliente']) || cli(x); }).length, 'reunião marcada'],
+      ['Clientes', aprov.filter(cli).length, 'registro "cliente" ou oportunidade fechada']
     ];
+    var fora = l.filter(function (x) { return x.tri !== 'aprovado' && contatou(x); }), foraCli = fora.filter(cli).length;
     var max = Math.max(1, et[0][1]);
     var barras = et.map(function (e, i) {
       var ant = i ? et[i - 1][1] : null;
@@ -90,11 +155,20 @@
     var ult = null; l.forEach(function (x) { x.contatos.forEach(function (c) { if (!ult || c.criado_em > ult) ult = c.criado_em; }); });
     var diasSem = ult ? Math.floor((Date.now() - new Date(ult).getTime()) / 864e5) : null;
     return '<div class="fn-barras">' + barras + '</div>' +
+      (fora.length ? '<p class="nota">Fora da Conferência: ' + fora.length + ' empresa(s) contatada(s) sem aprovação' + (foraCli ? ', ' + foraCli + ' cliente(s)' : '') + '. Não entram nas barras acima.</p>' : '') +
       '<div class="fn-semana' + (sem.length >= META_SEMANA ? ' fn-ok' : '') + '"><strong>Últimos 7 dias:</strong> ' + sem.length + ' abordagem(ns) registrada(s) em ' + emp + ' empresa(s)' +
       (sem.length ? ' (' + Object.keys(canais).map(function (k) { return esc(k) + ' ' + canais[k]; }).join(', ') + ')' : '') +
       '. Meta: ' + META_SEMANA + ' por semana <button type="button" class="btn btn-linha btn-xs" data-fn-meta>mudar</button>' +
       (diasSem != null && diasSem >= 3 ? '<br><span class="fn-alerta">Último registro de contato há ' + diasSem + ' dias.</span>' : '') + '</div>';
   }
+
+  // Empresa marcada "Não contatar" no Radar (pediu SAIR): o Funil avisa e não oferece ligação (revisão de 30/11/2026).
+  function naoContatar(cnpj) {
+    var d = cnpjChave(cnpj), P = window.PainelDados ? window.PainelDados() : null;
+    if (d.length !== 14 || !P || !P.lista) return false;
+    return P.lista.some(function (x) { return x.status === 'nao_contatar' && cnpjChave(x.e.cnpj) === d; });
+  }
+  var AVISO_SAIR = 'Esta empresa pediu para não ser contatada (SAIR). Não ligue nem envie mensagens; só retome se ela mesma procurar a Origem.';
 
   // ---------- Oportunidades ----------
   function kpis() {
@@ -103,15 +177,16 @@
     var fech = L.filter(function (o) { return o.etapa === 'fechado'; }), perd = L.filter(function (o) { return o.etapa === 'perdido'; });
     var fechMes = fech.filter(function (o) { return String(o.fechado_em || '').slice(0, 7) === mes; });
     var soma = function (l, k) { return l.reduce(function (s, o) { return s + (Number(o[k]) || 0); }, 0); };
-    var comValor = fech.filter(function (o) { return o.valor_fechado != null; });
-    var mensal = soma(fech.filter(function (o) { return o.recorrente; }), 'valor_mensal');
+    var comValor = fech.filter(function (o) { return Number(o.valor_fechado) > 0; });   // contrato só de mensalidade não puxa a média para baixo
+    var h = hoje(), planos = fech.filter(function (o) { return o.recorrente && Number(o.valor_mensal) > 0 && (!o.mensal_ate || String(o.mensal_ate) >= h); });
+    var mensal = soma(planos, 'valor_mensal');
     var k = [
       ['Abertas', ab.length, ''],
       ['Em proposta', prop.length, rs(soma(prop, 'valor_proposta')) + ' propostos'],
       ['Fechadas no mês', fechMes.length, rs(soma(fechMes, 'valor_fechado'))],
       ['Taxa de fechamento', pct(fech.length, fech.length + perd.length), fech.length + ' fechada(s), ' + perd.length + ' perdida(s)'],
-      ['Ticket médio', comValor.length ? rs(soma(comValor, 'valor_fechado') / comValor.length) : '—', comValor.length + ' contrato(s) com valor'],
-      ['Receita mensal contratada', rs(mensal), 'planos de acompanhamento ativos']
+      ['Ticket médio', comValor.length ? rs(soma(comValor, 'valor_fechado') / comValor.length) : '—', comValor.length + ' contrato(s) com valor avulso'],
+      ['Receita mensal contratada', rs(mensal), planos.length + ' plano(s) de acompanhamento ativo(s)']
     ];
     return '<div class="fn-kpis">' + k.map(function (x) { return '<div><span class="fn-kpi">' + esc(x[1]) + '</span><span class="fn-kpi-l">' + esc(x[0]) + '</span>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</div>'; }).join('') + '</div>';
   }
@@ -119,12 +194,12 @@
     if (!L.length) return '';
     var g = {};
     L.forEach(function (o) {
-      var k = o.origem || 'outro'; g[k] = g[k] || { n: 0, f: 0, p: 0, v: 0 };
-      g[k].n++; if (o.etapa === 'fechado') { g[k].f++; g[k].v += Number(o.valor_fechado) || 0; } if (o.etapa === 'perdido') g[k].p++;
+      var k = o.origem || 'outro'; g[k] = g[k] || { n: 0, f: 0, p: 0, v: 0, m: 0 };
+      g[k].n++; if (o.etapa === 'fechado') { g[k].f++; g[k].v += Number(o.valor_fechado) || 0; if (o.recorrente) g[k].m += Number(o.valor_mensal) || 0; } if (o.etapa === 'perdido') g[k].p++;
     });
-    var ks = Object.keys(g).sort(function (a, b) { return g[b].v - g[a].v || g[b].n - g[a].n; });
+    var ks = Object.keys(g).sort(function (a, b) { return g[b].v - g[a].v || g[b].m - g[a].m || g[b].n - g[a].n; });
     return '<h3>De onde vêm os clientes</h3><div class="tabela-wrap"><table class="tabela p-tabela fn-tab"><thead><tr><th>Origem</th><th>Oportunidades</th><th>Fechadas</th><th>Perdidas</th><th>Taxa</th><th>Valor fechado</th></tr></thead><tbody>' +
-      ks.map(function (k) { var x = g[k]; return '<tr><td data-l="Origem"><strong>' + esc(N_ORIGEM[k] || k) + '</strong></td><td data-l="Oportunidades">' + x.n + '</td><td data-l="Fechadas">' + x.f + '</td><td data-l="Perdidas">' + x.p + '</td><td data-l="Taxa">' + pct(x.f, x.f + x.p) + '</td><td data-l="Valor fechado">' + rs(x.v) + '</td></tr>'; }).join('') +
+      ks.map(function (k) { var x = g[k]; return '<tr><td data-l="Origem"><strong>' + esc(N_ORIGEM[k] || k) + '</strong></td><td data-l="Oportunidades">' + x.n + '</td><td data-l="Fechadas">' + x.f + '</td><td data-l="Perdidas">' + x.p + '</td><td data-l="Taxa">' + pct(x.f, x.f + x.p) + '</td><td data-l="Valor fechado">' + rs(x.v) + (x.m ? ' + ' + rs(x.m) + '/mês' : '') + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
   }
   function proximos() {
@@ -134,24 +209,28 @@
     var h = hoje();
     return '<h3>Próximos passos</h3><ul class="fn-passos">' + l.map(function (o) {
       var atraso = o.proximo_em < h;
-      return '<li class="' + (atraso ? 'fn-atraso' : '') + '"><span>' + esc(br(o.proximo_em)) + (atraso ? ' · atrasado' : o.proximo_em === h ? ' · hoje' : '') + '</span> <strong>' + esc(o.empresa) + '</strong> · ' + esc(masc(o.proximo_passo || N_ETAPA[o.etapa])) + ' <button type="button" class="btn btn-linha btn-xs" data-fn-ed="' + esc(o.id) + '">Abrir</button></li>';
+      return '<li class="' + (atraso ? 'fn-atraso' : '') + '"><span>' + esc(br(o.proximo_em)) + (atraso ? ' · atrasado' : o.proximo_em === h ? ' · hoje' : '') + '</span> <strong>' + esc(masc(o.empresa)) + '</strong> · ' + esc(masc(o.proximo_passo || N_ETAPA[o.etapa])) + ' <button type="button" class="btn btn-linha btn-xs" data-fn-ed="' + esc(o.id) + '">Abrir</button></li>';
     }).join('') + '</ul>' + (semPasso ? '<p class="nota">' + semPasso + ' oportunidade(s) aberta(s) sem data de próximo passo.</p>' : '');
   }
   function cartao(o) {
+    var bloq = naoContatar(o.cnpj), notas = masc(o.notas);
     var et = '<span class="fn-et fn-et-' + esc(o.etapa) + '">' + esc(N_ETAPA[o.etapa] || o.etapa) + '</span>';
-    var val = o.etapa === 'fechado' ? 'Fechado: ' + rs(o.valor_fechado) + (o.recorrente ? ' + ' + rs(o.valor_mensal) + '/mês' : '') + (o.fechado_em ? ' em ' + br(o.fechado_em) : '')
-      : o.valor_proposta != null ? 'Proposta: ' + rs(o.valor_proposta) + (o.recorrente && o.valor_mensal != null ? ' + ' + rs(o.valor_mensal) + '/mês' : '') : '';
+    var mensal = o.recorrente && o.valor_mensal != null ? rs(o.valor_mensal) + '/mês' + (o.mensal_ate ? (String(o.mensal_ate) < hoje() ? ' (encerrado em ' : ' (até ') + br(o.mensal_ate) + ')' : '') : '';
+    var val = o.etapa === 'fechado' ? 'Fechado: ' + ([o.valor_fechado != null ? rs(o.valor_fechado) : '', mensal].filter(Boolean).join(' + ') || '—') + (o.fechado_em ? ' em ' + br(o.fechado_em) : '')
+      : o.valor_proposta != null ? 'Proposta: ' + rs(o.valor_proposta) + (mensal ? ' + ' + mensal : '') : '';
+    var lig = bloq ? '' : telLink(o.contato_tel);
     return '<article class="card-f fn-card" data-fn-id="' + esc(o.id) + '">' +
       '<div class="selos-l">' + et + '<span class="selo">' + esc(N_ORIGEM[o.origem] || o.origem) + (o.origem_detalhe ? ': ' + esc(masc(o.origem_detalhe)) : '') + '</span></div>' +
-      '<h3>' + esc(o.empresa) + '</h3>' +
-      '<div class="cf-meta">' + [o.cnpj, o.municipio, o.servico].filter(Boolean).map(esc).join(' · ') + '</div>' +
+      '<h3>' + esc(masc(o.empresa)) + '</h3>' +
+      (bloq ? '<p class="aviso-l verm">' + esc(AVISO_SAIR) + '</p>' : '') +
+      '<div class="cf-meta">' + [o.cnpj, masc(o.municipio), masc(o.servico)].filter(Boolean).map(esc).join(' · ') + '</div>' +
       (o.contato_nome || o.contato_tel || o.contato_email ? '<div class="cf-meta">' + [masc(o.contato_nome), o.contato_tel, o.contato_email].filter(Boolean).map(esc).join(' · ') + '</div>' : '') +
       (val ? '<div class="cf-meta"><strong>' + esc(val) + '</strong></div>' : '') +
       (o.etapa === 'perdido' ? '<div class="cf-mot">Perdida: ' + esc(N_MOTIVO[o.motivo_perda] || 'motivo não informado') + '</div>' : '') +
       (o.proximo_passo || o.proximo_em ? '<div class="cf-mot">Próximo passo: ' + esc(masc(o.proximo_passo || '')) + (o.proximo_em ? ' (' + esc(br(o.proximo_em)) + ')' : '') + '</div>' : '') +
-      (o.notas ? '<div class="cf-meta">📝 ' + esc(masc(String(o.notas).slice(0, 160))) + (String(o.notas).length > 160 ? '…' : '') + '</div>' : '') +
+      (notas ? '<div class="cf-meta">📝 ' + esc(notas.slice(0, 160)) + (notas.length > 160 ? '…' : '') + '</div>' : '') +
       '<div class="cf-acoes"><button type="button" class="btn btn-linha btn-sm" data-fn-ed="' + esc(o.id) + '">Editar</button>' +
-      (o.contato_tel && /\d{10,11}/.test(String(o.contato_tel).replace(/\D/g, '')) ? '<a class="btn btn-linha btn-sm" href="tel:+55' + esc(String(o.contato_tel).replace(/\D/g, '').slice(-11)) + '">Ligar</a>' : '') +
+      (lig ? '<a class="btn btn-linha btn-sm" href="' + esc(lig) + '">Ligar</a>' : '') +
       '</div></article>';
   }
   function lista() {
@@ -176,9 +255,10 @@
     var novo = o.id == null;
     return '<form class="g-form fn-form" id="fn-form" novalidate>' +
       '<h3>' + (novo ? 'Nova oportunidade' : 'Editar oportunidade') + '</h3>' +
+      '<p class="aviso-l verm" id="fn-sair"' + (naoContatar(o.cnpj) ? '' : ' hidden') + '>' + esc(AVISO_SAIR) + '</p>' +
       '<div class="fn-grade">' +
       '<label class="campo fn-larga"><span>Empresa *</span><input name="empresa" maxlength="200" required value="' + esc(o.empresa || '') + '" placeholder="Razão social ou nome conhecido"></label>' +
-      '<label class="campo"><span>CNPJ</span><input name="cnpj" inputmode="numeric" maxlength="18" value="' + esc(o.cnpj || '') + '" placeholder="00.000.000/0000-00"></label>' +
+      '<label class="campo"><span>CNPJ</span><input name="cnpj" autocapitalize="characters" spellcheck="false" maxlength="18" value="' + esc(o.cnpj || '') + '" placeholder="00.000.000/0000-00"></label>' +
       '<label class="campo"><span>Município</span><input name="municipio" maxlength="80" value="' + esc(o.municipio || '') + '"></label>' +
       '<label class="campo"><span>Origem *</span><select name="origem">' + opcoes(ORIGENS, o.origem || 'site') + '</select></label>' +
       '<label class="campo"><span>Quem indicou / detalhe</span><input name="origem_detalhe" maxlength="200" value="' + esc(o.origem_detalhe || '') + '" placeholder="Ex.: Escritório X; busca no Google"></label>' +
@@ -188,10 +268,11 @@
       '<label class="campo"><span>Telefone</span><input name="contato_tel" type="tel" inputmode="tel" maxlength="60" value="' + esc(o.contato_tel || '') + '"></label>' +
       '<label class="campo"><span>E-mail</span><input name="contato_email" type="email" maxlength="120" value="' + esc(o.contato_email || '') + '"></label>' +
       '<label class="campo"><span>Valor da proposta (R$)</span><input name="valor_proposta" inputmode="decimal" value="' + esc(o.valor_proposta == null ? '' : String(o.valor_proposta).replace('.', ',')) + '"></label>' +
-      '<label class="campo fn-so-fech"><span>Valor fechado (R$) *</span><input name="valor_fechado" inputmode="decimal" value="' + esc(o.valor_fechado == null ? '' : String(o.valor_fechado).replace('.', ',')) + '"></label>' +
+      '<label class="campo fn-so-fech"><span>Valor fechado, serviço avulso (R$)</span><input name="valor_fechado" inputmode="decimal" value="' + esc(o.valor_fechado == null ? '' : String(o.valor_fechado).replace('.', ',')) + '"></label>' +
       '<label class="campo fn-so-fech"><span>Data do fechamento</span><input name="fechado_em" type="date" value="' + esc(o.fechado_em || '') + '"></label>' +
       '<label class="check fn-larga"><input type="checkbox" name="recorrente"' + (o.recorrente ? ' checked' : '') + '> Tem mensalidade (plano de acompanhamento)</label>' +
       '<label class="campo fn-so-rec"><span>Valor mensal (R$)</span><input name="valor_mensal" inputmode="decimal" value="' + esc(o.valor_mensal == null ? '' : String(o.valor_mensal).replace('.', ',')) + '"></label>' +
+      '<label class="campo fn-so-rec"><span>Mensalidade até (vazio = plano ativo)</span><input name="mensal_ate" type="date" value="' + esc(o.mensal_ate || '') + '"></label>' +
       '<label class="campo fn-so-perd"><span>Motivo da perda *</span><select name="motivo_perda">' + opcoes(MOTIVOS, o.motivo_perda || '', 'Escolha') + '</select></label>' +
       '<label class="campo fn-larga"><span>Próximo passo</span><input name="proximo_passo" maxlength="300" value="' + esc(o.proximo_passo || '') + '" placeholder="Ex.: enviar proposta; ligar para confirmar reunião"></label>' +
       '<label class="campo"><span>Data do próximo passo</span><input name="proximo_em" type="date" value="' + esc(o.proximo_em || '') + '"></label>' +
@@ -221,27 +302,44 @@
     var o = {
       empresa: masc(g('empresa')), cnpj: g('cnpj') ? fmtCnpj(g('cnpj')) : null, municipio: masc(g('municipio')) || null,
       origem: g('origem'), origem_detalhe: masc(g('origem_detalhe')) || null, servico: masc(g('servico')) || null, etapa: g('etapa'),
-      contato_nome: masc(g('contato_nome')) || null, contato_tel: masc(g('contato_tel')) || null, contato_email: g('contato_email') || null,
+      contato_nome: masc(g('contato_nome')) || null, contato_tel: null, contato_email: g('contato_email') || null,
       valor_proposta: valor(g('valor_proposta')), valor_fechado: null, fechado_em: null, recorrente: f.elements.recorrente.checked,
-      valor_mensal: null, motivo_perda: null, proximo_passo: masc(g('proximo_passo')) || null, proximo_em: g('proximo_em') || null, notas: masc(g('notas')) || null
+      valor_mensal: null, mensal_ate: null, motivo_perda: null, proximo_passo: masc(g('proximo_passo')) || null, proximo_em: g('proximo_em') || null, notas: masc(g('notas')) || null
     };
     if (!o.empresa) erros.push('Informe a empresa.');
     if (o.cnpj && !cnpjOk(o.cnpj)) erros.push('CNPJ inválido: confira os dígitos.');
+    var tl = lerTels(g('contato_tel')); o.contato_tel = tl.txt; if (tl.erro) erros.push(tl.erro);
     if (o.contato_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.contato_email)) erros.push('E-mail com formato inválido.');
     if (isNaN(o.valor_proposta)) erros.push('Valor da proposta inválido (use 1.500,00).');
-    if (o.recorrente) { o.valor_mensal = valor(g('valor_mensal')); if (isNaN(o.valor_mensal)) erros.push('Valor mensal inválido.'); }
+    if (o.recorrente) {
+      o.valor_mensal = valor(g('valor_mensal')); if (isNaN(o.valor_mensal)) erros.push('Valor mensal inválido (use 800,00).');
+      o.mensal_ate = g('mensal_ate') || null;
+    }
     if (o.etapa === 'fechado') {
       o.valor_fechado = valor(g('valor_fechado'));
-      if (o.valor_fechado == null || isNaN(o.valor_fechado)) erros.push('Para marcar como fechado, informe o valor fechado.');
+      if (isNaN(o.valor_fechado)) erros.push('Valor fechado inválido (use 1.500,00).');
+      else if (o.valor_fechado == null && !(o.recorrente && o.valor_mensal > 0)) erros.push('Para marcar como fechado, informe o valor fechado ou a mensalidade.');
       o.fechado_em = g('fechado_em') || hoje();
     }
     if (o.etapa === 'perdido') { o.motivo_perda = g('motivo_perda') || null; if (!o.motivo_perda) erros.push('Escolha o motivo da perda.'); }
     return { o: o, erros: erros };
   }
+  // Ao editar, só grava se a oportunidade não mudou desde que foi carregada (outra pessoa, aba ou aparelho).
   function gravar(id, dados) {
-    var q = id == null ? sb.from('oportunidades').insert(dados).select() : dados === null ? sb.from('oportunidades').delete().eq('id', id).select() : sb.from('oportunidades').update(dados).eq('id', id).select();
+    var q;
+    if (id == null) q = sb.from('oportunidades').insert(dados).select();
+    else if (dados === null) q = sb.from('oportunidades').delete().eq('id', id).select();
+    else {
+      var atual = L.filter(function (o) { return String(o.id) === String(id); })[0];
+      q = sb.from('oportunidades').update(dados).eq('id', id);
+      q = (atual && atual.editado_em ? q.eq('editado_em', atual.editado_em) : q.is('editado_em', null)).select();
+    }
     return q.then(function (r) {
       if (r.error) return { erro: faltaTabela(r.error) ? 'falta rodar o arquivo supabase/11_funil_e_medicao.sql no Supabase' : r.error.message };
+      if (id != null && dados !== null && (!r.data || !r.data.length)) {
+        carregadoEm = 0; carregar();
+        return { erro: 'esta oportunidade foi alterada em outra aba ou aparelho (ou o acesso caiu). Os dados foram recarregados: clique em Cancelar e abra de novo para ver a versão atual.' };
+      }
       if (id != null && (!r.data || !r.data.length)) return { erro: 'o banco não deixou alterar (atualize a página).' };
       if (id == null) L.unshift(r.data[0]);
       else if (dados === null) L = L.filter(function (o) { return String(o.id) !== String(id); });
@@ -252,24 +350,18 @@
 
   // ---------- Medição do site ----------
   function site() {
-    if (okEv === false) return '<p class="nota">A medição do site ainda não está ligada: falta rodar <strong>supabase/11_funil_e_medicao.sql</strong> e publicar o site com o arquivo assets/medicao.js.</p>';
-    var lim = Date.now() - 30 * 864e5, l = EV.filter(function (e) { return new Date(e.criado_em).getTime() >= lim; });
-    if (!l.length) return '<p class="nota">Nenhuma visita registrada nos últimos 30 dias. A contagem começa quando o site com a medição for publicado. Ela não usa cookie nem identifica o visitante.</p>';
-    var c = function (t) { return l.filter(function (e) { return e.tipo === t; }).length; };
-    var vis = c('visita'), wa = c('clique_whatsapp'), fo = c('envio_formulario'), em = c('clique_email') + c('clique_telefone');
-    var g = {}, pg = {};
-    l.forEach(function (e) {
-      var k = e.origem || 'direto'; g[k] = g[k] || { v: 0, c: 0 }; if (e.tipo === 'visita') g[k].v++; else g[k].c++;
-      if (e.tipo === 'visita') { var p = e.pagina || '/'; pg[p] = (pg[p] || 0) + 1; }
-    });
-    var ks = Object.keys(g).sort(function (a, b) { return g[b].v - g[a].v; }).slice(0, 10);
-    var ps = Object.keys(pg).sort(function (a, b) { return pg[b] - pg[a]; }).slice(0, 8);
+    if (okEv === false) return '<p class="nota">A contagem do site ainda não está ligada: falta rodar <strong>supabase/11_funil_e_medicao.sql</strong> (versão de 30/11/2026, com a função resumo_site) e publicar o site com o arquivo assets/medicao.js.</p>';
+    if (!RES) return '';
+    var t = RES.tipos || {}, n = function (k) { return Number(t[k]) || 0; };
+    var vis = n('visita'), wa = n('clique_whatsapp'), fo = n('envio_formulario'), em = n('clique_email') + n('clique_telefone');
+    if (!vis && !wa && !fo && !em) return '<p class="nota">Nenhuma visita registrada nos últimos 30 dias. A contagem começa quando o site com a medição for publicado. Ela não usa cookie nem identifica o visitante.</p>';
+    var og = (RES.origens || []).slice(0, 10), pg = (RES.paginas || []).slice(0, 8);
     return '<div class="fn-kpis fn-kpis-4">' + [['Visitas (30 dias)', vis], ['Cliques no WhatsApp', wa], ['Formulários enviados', fo], ['Cliques em e-mail ou telefone', em]].map(function (x) { return '<div><span class="fn-kpi">' + x[1] + '</span><span class="fn-kpi-l">' + esc(x[0]) + '</span></div>'; }).join('') + '</div>' +
-      '<p class="nota">Taxa de contato: ' + pct(wa + fo + em, vis) + ' das visitas viraram clique de contato.</p>' +
+      '<p class="nota">Taxa de contato: ' + pct(wa + fo + em, vis) + ' (cliques de contato por visita). Cada visita é a entrada no site numa aba do navegador: as páginas seguintes, na mesma aba, não contam de novo. Números indicativos: a contagem não identifica o visitante, grava só o dia e pode incluir robôs ou acessos repetidos; use para comparar períodos e canais.</p>' +
       '<div class="fn-duas"><div><h4>Origem das visitas</h4><table class="tabela p-tabela fn-tab"><thead><tr><th>Origem</th><th>Visitas</th><th>Contatos</th></tr></thead><tbody>' +
-      ks.map(function (k) { return '<tr><td data-l="Origem">' + esc(k) + '</td><td data-l="Visitas">' + g[k].v + '</td><td data-l="Contatos">' + g[k].c + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      '<div><h4>Páginas mais vistas</h4><table class="tabela p-tabela fn-tab"><thead><tr><th>Página</th><th>Visitas</th></tr></thead><tbody>' +
-      ps.map(function (p) { return '<tr><td data-l="Página">' + esc(p) + '</td><td data-l="Visitas">' + pg[p] + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
+      og.map(function (x) { return '<tr><td data-l="Origem">' + esc(x.origem) + '</td><td data-l="Visitas">' + (Number(x.visitas) || 0) + '</td><td data-l="Contatos">' + (Number(x.contatos) || 0) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div><h4>Páginas de entrada</h4><table class="tabela p-tabela fn-tab"><thead><tr><th>Página</th><th>Visitas</th></tr></thead><tbody>' +
+      pg.map(function (x) { return '<tr><td data-l="Página">' + esc(x.pagina) + '</td><td data-l="Visitas">' + (Number(x.visitas) || 0) + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
       '<p class="nota">"direto" = endereço digitado, favorito ou aplicativo que não informa a origem. Para medir uma campanha, use links com ?utm_source=... (ex.: ?utm_source=contador&amp;utm_campaign=parceria).</p>';
   }
 
@@ -327,8 +419,9 @@
     raiz.addEventListener('change', function (ev) { var f = ev.target.closest('#fn-form'); if (f) mostrarCampos(f); });
     raiz.addEventListener('input', function (ev) {
       if (ev.target.name !== 'cnpj' || !ev.target.closest('#fn-form')) return;
-      var v = ev.target.value.replace(/\D/g, '').slice(0, 14);
-      ev.target.value = v.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+      var v = cnpjChave(ev.target.value).slice(0, 14);   // letras viram maiúsculas (CNPJ alfanumérico)
+      ev.target.value = mascaraCnpj(v);
+      if ($('fn-sair')) $('fn-sair').hidden = !naoContatar(v);   // aviso na hora, se a empresa pediu SAIR
     });
     raiz.addEventListener('submit', function (ev) {
       var f = ev.target.closest('#fn-form'); if (!f) return;
@@ -338,6 +431,8 @@
       var bt = f.querySelector('[type=submit]'); bt.disabled = true;
       gravar(editando === 'novo' ? null : editando, r.o).then(function (res) {
         if (res.erro) { err.textContent = 'Não foi possível salvar: ' + res.erro; err.hidden = false; bt.disabled = false; return; }
+        // Fechou negócio com empresa do Radar: o histórico dela passa a dizer "cliente" (o painel faz isso uma vez só).
+        if (r.o.etapa === 'fechado' && r.o.cnpj && window.PainelMarcarCliente) window.PainelMarcarCliente(r.o.cnpj).then(function () { render(); });
         fecharForm(); render();
       });
     });
@@ -346,7 +441,7 @@
   function nova(p) {
     if (!okOp) { pre = p; return; }
     var c = p.cnpj && cnpjOk(p.cnpj) ? fmtCnpj(p.cnpj) : null;
-    var ja = c ? L.filter(function (o) { return o.cnpj === c && ABERTAS.indexOf(o.etapa) >= 0; })[0] : null;
+    var ja = c ? L.filter(function (o) { return cnpjChave(o.cnpj) === cnpjChave(c) && ABERTAS.indexOf(o.etapa) >= 0; })[0] : null;
     abrirForm(ja || { empresa: p.empresa, cnpj: c, municipio: p.municipio, origem: p.origem || 'radar', etapa: 'contato', contato_tel: p.contato_tel, servico: p.servico });
     if (ja) { var e = $('fn-erro'); e.textContent = 'Já existe uma oportunidade aberta para este CNPJ: edite esta.'; e.hidden = false; }
   }
@@ -354,7 +449,7 @@
   function abrir(cliente) {
     ligar();
     sb = cliente || null;
-    if (sb && okOp === null) carregar(); else render();
+    if (sb && (okOp === null || Date.now() - carregadoEm > 60000)) carregar(); else render();   // recarrega ao voltar à aba
   }
   function cliente() { var P = window.PainelDados ? window.PainelDados() : null; return P && P.sb; }
 

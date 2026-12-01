@@ -81,3 +81,10 @@
 @media (max-width:720px){
   .abas .aba[data-aba="funil"]{order:1;flex:0 0 auto;font-size:.8rem;padding:6px 10px;text-align:left}
 }
+
+/* Autorização antes do WhatsApp (painel.js, pedirAutWa), 30/11/2026 */
+.wa-aut{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:#fff;border:1px solid var(--linha,#e2dccf);border-left:4px solid var(--terra,#9b7b5a);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px 18px;z-index:60}
+.wa-aut[hidden]{display:none}
+.wa-aut p{margin:0 0 10px;font-size:.92rem;line-height:1.45}
+.wa-aut .campo{margin:0 0 10px}
+.wa-aut-bts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
