@@ -9,7 +9,8 @@
 --     Terceira frente da revisão (30/11/2026): CNPJ alfanumérico (Receita, a partir de julho de 2026), campo "mensalidade até"
 --     (plano encerrado deixa de somar na receita mensal) e resumo_site(), que soma a contagem no banco
 --     (o painel lia os eventos um a um e parava em 1.000 linhas).
--- Pode rodar mais de uma vez (idempotente). Não mexe em nenhuma tabela existente.
+--  3) Limpeza (01/12/2026): apaga das empresas os endereços de perfil pessoal do LinkedIn (linkedin.com/in/...) já gravados.
+-- Pode rodar mais de uma vez (idempotente). Das tabelas que já existiam, só mexe na lista "redes" de empresas.site_contatos (item 3).
 
 -- ---------- 1) Oportunidades ----------
 create table if not exists public.oportunidades (
@@ -132,7 +133,31 @@ $$;
 revoke all on function public.resumo_site(integer) from public, anon;
 grant execute on function public.resumo_site(integer) to authenticated;
 
+-- ---------- 3) Limpeza: perfil pessoal do LinkedIn ----------
+-- Revisão de 30/11/2026 (LGPD, art. 6º, III): perfil pessoal do LinkedIn é dado pessoal e não fica guardado.
+-- A coleta deixa de buscar esses endereços (coletor/coletar.py, mesmo PR); aqui saem os que já estavam no banco
+-- (consulta de 01/12/2026: 4 endereços em 3 empresas, todos em empresas.site_contatos -> 'redes').
+-- Só a lista "redes" muda; páginas de empresa (linkedin.com/company), e-mails e telefones ficam.
+-- Não é dado-fonte: o endereço continua público no site de cada empresa. Rodar de novo não muda nada.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'empresas'
+                and column_name = 'site_contatos' and data_type = 'jsonb') then
+    execute $q$
+      update public.empresas e
+         set site_contatos = jsonb_set(e.site_contatos, '{redes}',
+               coalesce((select jsonb_agg(r.v order by r.i)
+                           from jsonb_array_elements(e.site_contatos -> 'redes') with ordinality as r(v, i)
+                          where r.v::text not ilike '%linkedin.com/in/%'), '[]'::jsonb))
+       where jsonb_typeof(e.site_contatos -> 'redes') = 'array'
+         and (e.site_contatos -> 'redes')::text ilike '%linkedin.com/in/%'
+    $q$;
+  end if;
+end $$;
+
 -- Conferência rápida depois de rodar:
+--   select count(*) from public.empresas where site_contatos::text ilike '%linkedin.com/in/%';   -- deve dar 0
 --   select count(*) from public.oportunidades;   -- 0 no começo
 --   select public.registrar_evento('visita', '/teste', 'teste', null, 'computador');
 --   select * from public.site_eventos order by id desc limit 1;   -- deve mostrar a linha de teste
