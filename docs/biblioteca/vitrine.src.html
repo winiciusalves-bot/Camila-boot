@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Origem UI · Biblioteca de componentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+{{CSS}}
+/* ---------- só da vitrine (não faz parte da biblioteca) ---------- */
+html,body{margin:0}
+body.o-ui{min-height:100vh}
+.v-top{position:sticky;top:0;z-index:30}
+.v-layout{display:grid;grid-template-columns:232px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.v-nav{position:sticky;top:96px;align-self:start;height:calc(100vh - 96px);overflow:auto;padding:24px 12px 40px 20px}
+.v-main{padding:28px 32px 80px;min-width:0;display:grid;gap:56px}
+.v-sec{scroll-margin-top:110px;display:grid;gap:20px}
+.v-sec>header{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--o-border)}
+.v-sec>header p{margin:0;color:var(--o-text-2);max-width:760px}
+.v-num{font:700 .7rem/1 var(--o-font-mono);color:var(--o-accent)}
+.v-grid{display:grid;gap:16px}
+.v-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v-demo{background:var(--o-surface);border:1px solid var(--o-border);border-radius:var(--o-r-lg);padding:20px;display:grid;gap:14px;align-content:start}
+.v-demo-alt{background:var(--o-bg)}
+.v-cap{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.v-cap code{font:600 .7rem/1.4 var(--o-font-mono);color:var(--o-text-3);background:var(--o-surface-3);padding:2px 6px;border-radius:4px}
+.v-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.v-sw div{border:1px solid var(--o-border);border-radius:10px;overflow:hidden;background:var(--o-surface);font-size:.72rem}
+.v-sw i{display:block;height:56px}
+.v-sw span{display:block;padding:7px 9px 0;font:700 .74rem var(--o-font-title)}
+.v-sw code{display:block;padding:2px 9px 8px;font:500 .66rem var(--o-font-mono);color:var(--o-text-3)}
+.v-type{display:grid;grid-template-columns:120px 1fr;gap:10px 18px;align-items:baseline}
+.v-type code{font:500 .7rem var(--o-font-mono);color:var(--o-text-3)}
+.v-screen{border:1px solid var(--o-border);border-radius:16px;overflow:hidden;box-shadow:var(--o-sh-2);background:var(--o-bg)}
+.v-screen-in{padding:22px;display:grid;gap:18px}
+.v-phone{width:390px;max-width:100%;border:10px solid #1b1f1c;border-radius:38px;overflow:hidden;background:var(--o-bg);box-shadow:var(--o-sh-3);justify-self:center}
+.v-phone-in{height:720px;overflow:auto}
+.v-code{background:#14271e;color:#e8e1d3;border-radius:12px;padding:16px 18px;font:500 .78rem/1.6 var(--o-font-mono);overflow:auto;margin:0;white-space:pre}
+.v-code .k{color:#c9a66b}.v-code .s{color:#9fd6ae}.v-code .c{color:#7f8f84}
+.v-fake{font:800 .62rem/1 var(--o-font-title);letter-spacing:.12em;text-transform:uppercase;color:var(--o-warn-tx);background:var(--o-warn-bg);border:1px solid var(--o-warn-bd);padding:4px 7px;border-radius:4px}
+.v-rule{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--o-border);border-radius:10px;background:var(--o-surface)}
+.v-rule b{font-family:var(--o-font-title)}
+.v-mnav{display:none}
+@media (max-width:1100px){.v-g3{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){
+  .v-layout{grid-template-columns:minmax(0,1fr)}
+  .v-sec{min-width:0}
+  .v-date{display:none}
+  .o-appbar .o-seg button{padding:7px 8px}
+  .v-nav{display:none}
+  .v-mnav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--o-surface);border-bottom:1px solid var(--o-border)}
+  .v-mnav a{flex:none;font:600 .74rem/1 var(--o-font-title);color:var(--o-text-2);text-decoration:none;padding:8px 10px;border-radius:999px;border:1px solid var(--o-border)}
+  .v-main{padding:20px 16px 60px;gap:44px}
+  .v-g2,.v-g3{grid-template-columns:minmax(0,1fr)}
+  .v-demo,.v-grid>*,.v-demo>*{min-width:0;max-width:100%}
+  .v-cap code{white-space:normal;word-break:break-all;min-width:0}
+  .v-cap{min-width:0}
+  .v-screen-in{padding:14px}
+  .v-phone{width:100%;border:0;border-radius:0;box-shadow:none}
+  .v-phone-in{height:auto}
+}
+</style>
+</head>
+<body class="o-ui">
+{{SPRITE}}
+
+<div class="v-top">
+  <header class="o-appbar">
+    <a class="o-brand" href="#topo">{{MARCA}}<span><span class="o-brand-name">ORIGEM</span><span class="o-brand-sub">UI · Biblioteca v1.0</span></span></a>
+    <div class="o-right">
+      <span class="o-small v-date" style="opacity:.7">01/12/2026</span>
+      <div class="o-seg" role="group" aria-label="Tema" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)">
+        <button type="button" data-theme-set="light" aria-pressed="true"><svg class="o-ic"><use href="#i-sun"/></svg>Claro</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false"><svg class="o-ic"><use href="#i-moon"/></svg>Escuro</button>
+      </div>
+    </div>
+  </header>
+  <div class="o-banner"><svg class="o-ic"><use href="#i-alert"/></svg>Todos os dados desta página são FICTÍCIOS, só para exemplo. CNPJs com dígito verificador inválido de propósito.</div>
+  <nav class="v-mnav" aria-label="Seções">
+    <a href="#s0">Tela</a><a href="#s1">Fundamentos</a><a href="#s2">Botões</a><a href="#s3">Selos</a><a href="#s4">KPIs</a><a href="#s5">Gráficos</a><a href="#s6">Filtros</a><a href="#s7">Tabela</a><a href="#s8">Ficha</a><a href="#s9">Avisos</a><a href="#s10">Estados</a><a href="#s11">Celular</a><a href="#s12">Como usar</a>
+  </nav>
+</div>
+
+<div class="v-layout" id="topo">
+  <aside class="v-nav">
+    <nav class="o-side" aria-label="Seções">
+      <div class="o-side-t">Visão</div>
+      <a href="#s0" aria-current="page"><svg class="o-ic"><use href="#i-grid"/></svg>Tela composta</a>
+      <div class="o-side-t">Fundamentos</div>
+      <a href="#s1"><svg class="o-ic"><use href="#i-palette"/></svg>Cores e tipos</a>
+      <div class="o-side-t">Componentes</div>
+      <a href="#s2"><svg class="o-ic"><use href="#i-cursor"/></svg>Botões</a>
+      <a href="#s3"><svg class="o-ic"><use href="#i-tag"/></svg>Selos</a>
+      <a href="#s4"><svg class="o-ic"><use href="#i-trend"/></svg>Indicadores</a>
+      <a href="#s5"><svg class="o-ic"><use href="#i-chart"/></svg>Gráficos e funil</a>
+      <a href="#s6"><svg class="o-ic"><use href="#i-filter"/></svg>Filtros e campos</a>
+      <a href="#s7"><svg class="o-ic"><use href="#i-table"/></svg>Tabela densa</a>
+      <a href="#s8"><svg class="o-ic"><use href="#i-building"/></svg>Ficha da empresa</a>
+      <a href="#s9"><svg class="o-ic"><use href="#i-bell"/></svg>Avisos e modais</a>
+      <a href="#s10"><svg class="o-ic"><use href="#i-inbox"/></svg>Estados</a>
+      <a href="#s11"><svg class="o-ic"><use href="#i-phone"/></svg>Celular</a>
+      <div class="o-side-t">Guia</div>
+      <a href="#s12"><svg class="o-ic"><use href="#i-book"/></svg>Como usar</a>
+    </nav>
+  </aside>
+
+  <main class="v-main">
+
+  <!-- ================= 0. TELA COMPOSTA ================= -->
+  <section class="v-sec" id="s0">
+    <header>
+      <span class="v-num">00 · VISÃO</span>
+      <h1 class="o-h1">Painel de prospecção, montado só com a biblioteca</h1>
+      <p>Como os componentes se juntam numa tela real da área restrita: barra do aplicativo, indicadores com fonte, filtros com chips, tabela densa com seleção em lote.</p>
+    </header>
+    <div class="v-screen">
+      <header class="o-appbar">
+        <a class="o-brand" href="#s0">{{MARCA}}<span><span class="o-brand-name">ORIGEM</span><span class="o-brand-sub">Radar ambiental</span></span></a>
+        <nav aria-label="Principal"><a href="#s0" aria-current="page">Prospecção</a><a href="#s0">Empresas</a><a href="#s0">Funil</a><a href="#s0">Fontes</a></nav>
+        <div class="o-right">
+          <label class="o-input-ic o-search" style="width:240px"><svg class="o-ic"><use href="#i-search"/></svg><input class="o-input" placeholder="Buscar CNPJ ou razão social"><span class="o-kbd">/</span></label>
+          <span class="o-avatar o-avatar-sm" style="background:var(--o-terra-500)">CC</span>
+        </div>
+      </header>
+      <div class="v-screen-in">
+        <div class="o-pagehead">
+          <div class="o-stack" style="gap:6px">
+            <nav class="o-crumbs" aria-label="Trilha"><a href="#s0">Radar</a><span>/</span><span aria-current="page">Fila de prospecção</span></nav>
+            <h2 class="o-h2">Fila de prospecção</h2>
+            <span class="o-source-inline"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-refresh"/></svg>Coleta de 01/12/2026 06:14 · IBAMA, INEA, diários municipais</span>
+          </div>
+          <div class="o-row">
+            <button class="o-btn o-btn-secondary"><svg class="o-ic"><use href="#i-download"/></svg>Exportar</button>
+            <button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-plus"/></svg>Registrar contato</button>
+          </div>
+        </div>
+        <div class="o-kpis">
+          <div class="o-kpi o-kpi-hero"><div class="o-kpi-lbl">Empresas no radar <svg class="o-ic"><use href="#i-building"/></svg></div><div class="o-kpi-val">1.248</div><div class="o-kpi-meta"><span class="o-delta o-delta-up">▲ 6,2%</span>vs. 30 dias antes</div>{{SPARK_HERO}}</div>
+          <div class="o-kpi"><div class="o-kpi-lbl">Alta chance <span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></div><div class="o-kpi-val">87</div><div class="o-kpi-meta"><span class="o-delta o-delta-up">▲ 12</span>novas na semana</div>{{SPARK_2}}</div>
+          <div class="o-kpi"><div class="o-kpi-lbl">Taxa de resposta</div><div class="o-kpi-val">18,6<small>%</small></div><div class="o-kpi-meta"><span class="o-delta o-delta-down">▼ 2,1 p.p.</span>meta 25%</div><div class="o-progress o-progress-sm"><i style="width:74%"></i></div></div>
+          <div class="o-kpi"><div class="o-kpi-lbl">Propostas em aberto</div><div class="o-kpi-val"><small style="margin:0 2px 0 0">R$</small>146<small>mil</small></div><div class="o-kpi-meta"><span class="o-delta o-delta-flat">= 0</span>5 propostas</div>{{SPARK_3}}</div>
+        </div>
+        <div class="o-table-wrap">
+          <div class="o-bulk" id="bulk0"><b>2 selecionadas</b><button class="o-btn o-btn-ghost o-btn-sm"><svg class="o-ic"><use href="#i-user"/></svg>Atribuir</button><button class="o-btn o-btn-ghost o-btn-sm"><svg class="o-ic"><use href="#i-check"/></svg>Marcar contatadas</button><button class="o-btn o-btn-ghost o-btn-sm" style="margin-left:auto">Limpar</button></div>
+          <div class="o-table-scroll" style="max-height:none">
+          <table class="o-table o-table-stack">
+            <thead><tr><th class="w-check"><label class="o-check"><input type="checkbox" aria-label="Selecionar todas"></label></th><th aria-sort="descending"><button>Empresa <span class="o-sort">↓</span></button></th><th><button>Chance <span class="o-sort">↕</span></button></th><th>Origem</th><th><button>Município <span class="o-sort">↕</span></button></th><th class="r"><button>Multas <span class="o-sort">↕</span></button></th><th>Etapa</th><th></th></tr></thead>
+            <tbody>
+              <tr aria-selected="true"><td class="w-check m-hide"><label class="o-check"><input type="checkbox" checked aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Exemplo Logística Portuária Ltda</div><div class="o-cell-sub o-mono">12.345.678/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></td><td data-l="Origem"><span class="o-org o-org-ibama">IBAMA</span> <span class="o-org o-org-inea">INEA</span></td><td data-l="Município">Itaguaí</td><td class="r" data-l="Multas"><span class="o-money">R$ 412.500</span></td><td data-l="Etapa"><span class="o-stage o-stage-novo">Novo</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+              <tr aria-selected="true"><td class="w-check m-hide"><label class="o-check"><input type="checkbox" checked aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Cerâmica Modelo do Norte Ltda</div><div class="o-cell-sub o-mono">98.765.432/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span></td><td data-l="Origem"><span class="o-org o-org-inea">INEA</span></td><td data-l="Município">Campos dos Goytacazes</td><td class="r" data-l="Multas"><span class="o-money">R$ 88.000</span></td><td data-l="Etapa"><span class="o-stage o-stage-contatado">Contatado</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+              <tr><td class="w-check m-hide"><label class="o-check"><input type="checkbox" aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Pedreira Demonstração S.A.</div><div class="o-cell-sub o-mono">45.123.987/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-media"><i><b></b><b></b><b></b></i>Média</span></td><td data-l="Origem"><span class="o-org o-org-pref">PREF.</span></td><td data-l="Município">Nova Iguaçu</td><td class="r" data-l="Multas"><span class="o-money">R$ 35.200</span></td><td data-l="Etapa"><span class="o-stage o-stage-respondeu">Respondeu</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+              <tr><td class="w-check m-hide"><label class="o-check"><input type="checkbox" aria-label="Selecionar"></label></td><td class="m-full"><div class="o-cell-main">Posto Fictício Serra Verde Ltda</div><div class="o-cell-sub o-mono">31.415.926/0001-00</div></td><td data-l="Chance"><span class="o-chance o-chance-media"><i><b></b><b></b><b></b></i>Média</span></td><td data-l="Origem"><span class="o-org o-org-ibama">IBAMA</span></td><td data-l="Município">Petrópolis</td><td class="r" data-l="Multas"><span class="o-money">R$ 12.000</span></td><td data-l="Etapa"><span class="o-stage o-stage-reuniao">Reunião</span></td><td class="r m-hide"><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Mais"><svg class="o-ic"><use href="#i-more"/></svg></button></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="o-table-ft"><span>Mostrando 1–4 de <b class="o-num">87</b> com chance Alta</span><div class="o-pager"><button aria-label="Anterior">‹</button><button aria-current="page">1</button><button>2</button><button>3</button><button aria-label="Próxima">›</button></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 1. FUNDAMENTOS ================= -->
+  <section class="v-sec" id="s1">
+    <header><span class="v-num">01 · FUNDAMENTOS</span><h2 class="o-h2">Cores, tipografia, espaço</h2><p>Tudo vem de variáveis (tokens) no topo do arquivo <code>origem-ui.css</code>. Mudou o token, muda em todas as páginas. Paleta tirada do manual da marca Origem.</p></header>
+    <div class="v-demo">
+      <div class="v-cap"><h3 class="o-h4">Marca</h3><code>--o-verde-800 · --o-salvia-500 · --o-areia-300 · --o-terra-500</code></div>
+      <div class="v-sw">
+        <div><i style="background:#14271e"></i><span>Verde 900</span><code>#14271E</code></div>
+        <div><i style="background:#1F3B2E"></i><span>Verde profundo</span><code>#1F3B2E</code></div>
+        <div><i style="background:#2B4D3C"></i><span>Verde 700</span><code>#2B4D3C</code></div>
+        <div><i style="background:#6B7F62"></i><span>Sálvia</span><code>#6B7F62</code></div>
+        <div><i style="background:#D9C9B1"></i><span>Areia</span><code>#D9C9B1</code></div>
+        <div><i style="background:#9B7B5A"></i><span>Terra</span><code>#9B7B5A</code></div>
+        <div><i style="background:#F5F0E8"></i><span>Creme</span><code>#F5F0E8</code></div>
+        <div><i style="background:#2E2E2E"></i><span>Grafite</span><code>#2E2E2E</code></div>
+      </div>
+    </div>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Estados</h3><code>--o-ok · --o-warn · --o-err · --o-info</code></div>
+        <div class="v-sw">
+          <div><i style="background:var(--o-ok-bg);border-bottom:4px solid var(--o-ok)"></i><span>Sucesso</span><code>ok</code></div>
+          <div><i style="background:var(--o-warn-bg);border-bottom:4px solid var(--o-warn)"></i><span>Atenção</span><code>warn</code></div>
+          <div><i style="background:var(--o-err-bg);border-bottom:4px solid var(--o-err)"></i><span>Erro</span><code>err</code></div>
+          <div><i style="background:var(--o-info-bg);border-bottom:4px solid var(--o-info)"></i><span>Informação</span><code>info</code></div>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Gráficos (ordem fixa)</h3><code>--o-c1 … --o-c6</code></div>
+        <div class="v-sw">
+          <div><i style="background:var(--o-c1)"></i><span>Série 1</span><code>c1</code></div>
+          <div><i style="background:var(--o-c2)"></i><span>Série 2</span><code>c2</code></div>
+          <div><i style="background:var(--o-c3)"></i><span>Série 3</span><code>c3</code></div>
+          <div><i style="background:var(--o-c4)"></i><span>Série 4</span><code>c4</code></div>
+        </div>
+      </div>
+    </div>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Tipografia</h3><code>Montserrat (títulos) · Lato (texto)</code></div>
+        <div class="v-type">
+          <code>o-eyebrow</code><span class="o-eyebrow">Licenciamento ambiental</span>
+          <code>o-h1 · 36</code><span class="o-h1">Painel executivo</span>
+          <code>o-h2 · 28</code><span class="o-h2">Fila de prospecção</span>
+          <code>o-h3 · 18</code><span class="o-h3">Autos de infração</span>
+          <code>texto · 16</code><span>Notificação publicada no diário do município.</span>
+          <code>o-small · 13</code><span class="o-small o-muted">Coleta de 01/12/2026 às 06:14</span>
+          <code>o-num</code><span class="o-num" style="font:700 1.2rem var(--o-font-title)">R$ 1.234.567,89</span>
+          <code>o-mono</code><span class="o-mono">12.345.678/0001-00</span>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Espaço, raio e sombra</h3><code>--o-s1…s12 · --o-r-* · --o-sh-*</code></div>
+        <div class="o-row" style="align-items:flex-end;gap:10px">
+          <div style="width:4px;height:4px;background:var(--o-accent)"></div><div style="width:8px;height:8px;background:var(--o-accent)"></div><div style="width:12px;height:12px;background:var(--o-accent)"></div><div style="width:16px;height:16px;background:var(--o-accent)"></div><div style="width:24px;height:24px;background:var(--o-accent)"></div><div style="width:32px;height:32px;background:var(--o-accent)"></div><div style="width:48px;height:48px;background:var(--o-accent)"></div>
+          <span class="o-xs o-faint">4 · 8 · 12 · 16 · 24 · 32 · 48</span>
+        </div>
+        <div class="o-row" style="gap:14px">
+          <div class="o-card o-card-pad o-small" style="border-radius:var(--o-r-sm);box-shadow:var(--o-sh-1)">r-sm · sh-1</div>
+          <div class="o-card o-card-pad o-small" style="border-radius:var(--o-r-lg);box-shadow:var(--o-sh-2)">r-lg · sh-2</div>
+          <div class="o-card o-card-pad o-small" style="border-radius:var(--o-r-xl);box-shadow:var(--o-sh-3)">r-xl · sh-3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. BOTÕES ================= -->
+  <section class="v-sec" id="s2">
+    <header><span class="v-num">02 · BOTÕES</span><h2 class="o-h2">Botões e ações</h2><p>Um primário por tela. Ação destrutiva sempre em vermelho e com confirmação. Estados de carregando e desabilitado incluídos.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Variantes</h3><code>o-btn o-btn-primary | secondary | ghost | accent | danger</code></div>
+        <div class="o-row">
+          <button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-plus"/></svg>Registrar contato</button>
+          <button class="o-btn o-btn-secondary"><svg class="o-ic"><use href="#i-download"/></svg>Exportar CSV</button>
+          <button class="o-btn o-btn-ghost">Cancelar</button>
+          <button class="o-btn o-btn-accent"><svg class="o-ic"><use href="#i-file"/></svg>Gerar proposta</button>
+          <button class="o-btn o-btn-danger"><svg class="o-ic"><use href="#i-trash"/></svg>Excluir</button>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Tamanhos e estados</h3><code>o-btn-sm | o-btn-lg | o-btn-icon | o-btn-loading | disabled</code></div>
+        <div class="o-row">
+          <button class="o-btn o-btn-primary o-btn-sm">Pequeno</button>
+          <button class="o-btn o-btn-primary">Padrão</button>
+          <button class="o-btn o-btn-primary o-btn-lg">Grande</button>
+          <button class="o-btn o-btn-secondary o-btn-icon" aria-label="Filtrar"><svg class="o-ic"><use href="#i-filter"/></svg></button>
+          <button class="o-btn o-btn-primary o-btn-loading">Salvando</button>
+          <button class="o-btn o-btn-secondary o-btn-loading">Salvando</button>
+          <button class="o-btn o-btn-primary" disabled>Desabilitado</button>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Grupo segmentado (troca de visão)</h3><code>o-seg</code></div>
+        <div class="o-row">
+          <div class="o-seg" role="group" aria-label="Visão"><button aria-pressed="true">Todas <span class="o-count">1.248</span></button><button aria-pressed="false">Alta <span class="o-count">87</span></button><button aria-pressed="false">Média <span class="o-count">214</span></button><button aria-pressed="false">Baixa <span class="o-count">947</span></button></div>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Atalho de teclado</h3><code>o-kbd</code></div>
+        <div class="o-row"><button class="o-btn o-btn-secondary">Buscar <span class="o-kbd">/</span></button><button class="o-btn o-btn-secondary">Próxima empresa <span class="o-kbd">J</span></button><button class="o-btn o-btn-secondary">Aprovar <span class="o-kbd">A</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. SELOS ================= -->
+  <section class="v-sec" id="s3">
+    <header><span class="v-num">03 · SELOS</span><h2 class="o-h2">Selos de chance, etapa, prova e órgão</h2><p>A chance não depende só de cor: tem barrinhas (3, 2, 1) para leitura em preto e branco e por daltônicos. O selo de prova separa FATO, INDÍCIO e HIPÓTESE.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Chance de licenciamento</h3><code>o-chance o-chance-alta | media | baixa | fora</code></div>
+        <div class="o-row">
+          <span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta</span>
+          <span class="o-chance o-chance-media"><i><b></b><b></b><b></b></i>Média</span>
+          <span class="o-chance o-chance-baixa"><i><b></b><b></b><b></b></i>Baixa</span>
+          <span class="o-chance o-chance-fora">Fora</span>
+        </div>
+        <p class="o-small o-muted" style="margin:0">"Fora" (CNPJ baixado, órgão público) nunca sobe no painel; o selo existe só para a triagem interna.</p>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Etapa do funil</h3><code>o-stage o-stage-novo | contatado | respondeu | reuniao | proposta | cliente | perdido | naocontatar</code></div>
+        <div class="o-row" style="gap:16px">
+          <span class="o-stage o-stage-novo">Novo</span><span class="o-stage o-stage-contatado">Contatado</span><span class="o-stage o-stage-respondeu">Respondeu</span><span class="o-stage o-stage-reuniao">Reunião</span><span class="o-stage o-stage-proposta">Proposta</span><span class="o-stage o-stage-cliente">Cliente</span><span class="o-stage o-stage-perdido">Sem interesse</span><span class="o-stage o-stage-naocontatar">Não contatar</span>
+        </div>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Nível de prova</h3><code>o-proof o-proof-fato | indicio | hipotese</code></div>
+        <div class="o-row"><span class="o-proof o-proof-fato">✓ Fato</span><span class="o-proof o-proof-indicio">Indício</span><span class="o-proof o-proof-hipotese">Hipótese</span></div>
+        <p class="o-small o-muted" style="margin:0">Fato = documento oficial com link. Indício = cruzamento de dados. Hipótese = leitura nossa, sem documento.</p>
+      </div>
+      <div class="v-demo">
+        <div class="v-cap"><h3 class="o-h4">Órgão e status</h3><code>o-org-* · o-badge-ok | warn | err | info | outline</code></div>
+        <div class="o-row"><span class="o-org o-org-ibama">IBAMA</span><span class="o-org o-org-inea">INEA</span><span class="o-org o-org-pref">PREF.</span><span class="o-org">DOU</span></div>
+        <div class="o-row"><span class="o-badge o-badge-ok o-badge-dot">CNPJ ativo</span><span class="o-badge o-badge-warn o-badge-dot">Licença vence em 45 dias</span><span class="o-badge o-badge-err o-badge-dot">Embargo</span><span class="o-badge o-badge-info">Novo</span><span class="o-badge o-badge-outline">MEI</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. KPIs ================= -->
+  <section class="v-sec" id="s4">
+    <header><span class="v-num">04 · INDICADORES</span><h2 class="o-h2">Cartões de indicador (KPI)</h2><p>Valor grande, variação colorida, minigráfico e, no rodapé, a fonte e a data da coleta. Número sem fonte não entra.</p></header>
+    <div class="o-kpis">
+      <div class="o-kpi"><div class="o-kpi-lbl">Autos no RJ · 12 meses</div><div class="o-kpi-val">3.412</div><div class="o-kpi-meta"><span class="o-delta o-delta-up">▲ 8,4%</span>vs. 12 meses anteriores</div>{{SPARK_4}}<div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-link"/></svg>IBAMA dados abertos · coleta 01/12/2026</div></div>
+      <div class="o-kpi"><div class="o-kpi-lbl">Notificações INEA · 90 dias</div><div class="o-kpi-val">1.106</div><div class="o-kpi-meta"><span class="o-delta o-delta-down">▼ 3,0%</span>vs. 90 dias anteriores</div>{{SPARK_5}}<div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-link"/></svg>Diário Eletrônico INEA · coleta 01/12/2026</div></div>
+      <div class="o-kpi"><div class="o-kpi-lbl">Meta de contatos · dezembro</div><div class="o-kpi-val">42<small>/ 60</small></div><div class="o-kpi-meta">70% da meta · faltam 18</div><div class="o-progress"><i style="width:70%"></i></div><div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-clock"/></svg>Registro interno de contatos</div></div>
+      <div class="o-kpi"><div class="o-kpi-lbl">Conversão em cliente</div><div class="o-row" style="gap:14px"><div class="o-donut" style="--p:7" data-v="7%"></div><div class="o-stack" style="gap:2px"><span class="o-small"><b>3</b> clientes</span><span class="o-small o-muted">de 42 contatadas</span></div></div><div class="o-kpi-src"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-clock"/></svg>Registro interno · 01/12/2026</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 5. GRÁFICOS ================= -->
+  <section class="v-sec" id="s5">
+    <header><span class="v-num">05 · GRÁFICOS</span><h2 class="o-h2">Gráficos e funil de vendas</h2><p>SVG puro, sem biblioteca externa: carrega rápido no celular e sai nítido no PDF. Cores na ordem fixa c1, c2, c3.</p></header>
+    <div class="v-grid v-g2">
+      <div class="o-card">
+        <div class="o-card-hd"><div><h3 class="o-h4">Autuações por mês</h3><span class="o-xs o-faint">RJ · 12 meses</span></div><div class="o-legend"><span><i></i>IBAMA</span><span><i style="background:var(--o-c2)"></i>INEA</span></div></div>
+        <div class="o-card-bd">{{CHART_BARRAS}}</div>
+        <div class="o-card-ft">Fonte: IBAMA dados abertos e Diário Eletrônico INEA · coleta 01/12/2026 · <span class="v-fake">fictício</span></div>
+      </div>
+      <div class="o-card">
+        <div class="o-card-hd"><div><h3 class="o-h4">Empresas novas no radar</h3><span class="o-xs o-faint">por semana</span></div><div class="o-legend"><span><i></i>Novas</span><span><i class="dash"></i>Média 8 semanas</span></div></div>
+        <div class="o-card-bd">{{CHART_LINHA}}</div>
+        <div class="o-card-ft">Fonte: base interna do Radar · <span class="v-fake">fictício</span></div>
+      </div>
+      <div class="o-card">
+        <div class="o-card-hd"><h3 class="o-h4">Funil de vendas · últimos 90 dias</h3><span class="o-badge o-badge-outline">conversão total 1,1%</span></div>
+        <div class="o-card-bd">
+          <div class="o-funnel">
+            <div class="o-funnel-row"><div class="o-funnel-lbl">No radar<small>Alta + Média</small></div><div class="o-funnel-bar"><i style="width:100%">301</i></div><div class="o-funnel-conv">100%</div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Aprovadas<small>após conferência</small></div><div class="o-funnel-bar"><i style="width:52%">157</i></div><div class="o-funnel-conv">52%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Contatadas</div><div class="o-funnel-bar"><i style="width:28%">42</i></div><div class="o-funnel-conv">27%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Responderam</div><div class="o-funnel-bar"><i style="width:16%">8</i></div><div class="o-funnel-conv">19%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Proposta</div><div class="o-funnel-bar"><i style="width:12%">5</i></div><div class="o-funnel-conv">63%<small>do anterior</small></div></div>
+            <div class="o-funnel-row"><div class="o-funnel-lbl">Cliente</div><div class="o-funnel-bar"><i style="width:10%">3</i></div><div class="o-funnel-conv">60%<small>do anterior</small></div></div>
+          </div>
+        </div>
+        <div class="o-card-ft">Maior perda: entre aprovadas e contatadas (73%). Ação sugerida: ligar antes de mandar e-mail. · <span class="v-fake">fictício</span></div>
+      </div>
+      <div class="o-card">
+        <div class="o-card-hd"><h3 class="o-h4">Municípios com mais autuações</h3><a class="o-small" href="#s5" style="color:var(--o-primary);font-weight:700;text-decoration:none">Ver todos →</a></div>
+        <div class="o-card-bd">
+          <div class="o-hbar"><span>Campos dos Goytacazes</span><div class="o-hbar-t"><i style="width:100%"></i></div><span class="o-hbar-v">318</span></div>
+          <div class="o-hbar"><span>Macaé</span><div class="o-hbar-t"><i style="width:82%"></i></div><span class="o-hbar-v">261</span></div>
+          <div class="o-hbar"><span>Itaguaí</span><div class="o-hbar-t"><i style="width:64%"></i></div><span class="o-hbar-v">204</span></div>
+          <div class="o-hbar"><span>Duque de Caxias</span><div class="o-hbar-t"><i style="width:51%"></i></div><span class="o-hbar-v">162</span></div>
+          <div class="o-hbar"><span>Nova Iguaçu</span><div class="o-hbar-t"><i style="width:40%"></i></div><span class="o-hbar-v">127</span></div>
+          <div class="o-hbar"><span>Petrópolis</span><div class="o-hbar-t"><i style="width:29%"></i></div><span class="o-hbar-v">93</span></div>
+        </div>
+        <div class="o-card-ft">Fonte: IBAMA dados abertos · <span class="v-fake">fictício</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. FILTROS ================= -->
+  <section class="v-sec" id="s6">
+    <header><span class="v-num">06 · FILTROS E CAMPOS</span><h2 class="o-h2">Barra de filtros e formulários</h2><p>Filtros ativos viram chips removíveis, para a pessoa sempre saber o que está vendo. Validação com mensagem embaixo do campo.</p></header>
+    <div class="o-filterbar">
+      <div class="o-field"><span class="o-label">Busca</span><label class="o-input-ic"><svg class="o-ic"><use href="#i-search"/></svg><input class="o-input" placeholder="CNPJ, razão social ou nº do auto"></label></div>
+      <div class="o-field"><span class="o-label">Chance</span><select class="o-select"><option>Alta e Média</option><option>Só Alta</option><option>Todas</option></select></div>
+      <div class="o-field"><span class="o-label">Órgão</span><select class="o-select"><option>Todos</option><option>IBAMA</option><option>INEA</option><option>Prefeituras</option></select></div>
+      <div class="o-field"><span class="o-label">Município</span><select class="o-select"><option>Todos (92)</option><option>Itaguaí</option><option>Macaé</option></select></div>
+      <div class="o-field"><span class="o-label">Período</span><select class="o-select"><option>Últimos 90 dias</option><option>12 meses</option></select></div>
+      <button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-filter"/></svg>Aplicar</button>
+    </div>
+    <div class="o-row" style="justify-content:space-between">
+      <div class="o-chips"><span class="o-small o-muted" style="margin-right:4px"><b class="o-num" style="color:var(--o-text)">301</b> resultados ·</span><span class="o-chip"><b>Chance:</b> Alta e Média <button aria-label="Remover">×</button></span><span class="o-chip"><b>Órgão:</b> INEA <button aria-label="Remover">×</button></span><span class="o-chip"><b>Período:</b> 90 dias <button aria-label="Remover">×</button></span><span class="o-chip o-chip-add">+ filtro</span></div>
+      <div class="o-row"><button class="o-btn o-btn-ghost o-btn-sm">Limpar tudo</button><button class="o-btn o-btn-secondary o-btn-sm"><svg class="o-ic"><use href="#i-star"/></svg>Salvar visão</button></div>
+    </div>
+    <div class="v-grid v-g3">
+      <div class="v-demo">
+        <div class="o-field"><label class="o-label" for="f1">Razão social</label><input id="f1" class="o-input" value="Exemplo Logística Portuária Ltda"><span class="o-hint">Como aparece na Receita Federal.</span></div>
+        <div class="o-field o-field-err"><label class="o-label" for="f2">CNPJ</label><input id="f2" class="o-input o-mono" value="12.345.678/0001-00"><span class="o-hint">Dígito verificador não confere. Confira o número antes de salvar.</span></div>
+        <div class="o-field o-field-ok"><label class="o-label" for="f3">E-mail de contato</label><input id="f3" class="o-input" value="contato@example.com"></div>
+      </div>
+      <div class="v-demo">
+        <div class="o-field"><label class="o-label" for="f4">Canal do contato</label><select id="f4" class="o-select"><option>Ligação</option><option>E-mail</option><option>WhatsApp (com autorização registrada)</option></select></div>
+        <div class="o-field"><label class="o-label" for="f5">Anotação</label><textarea id="f5" class="o-textarea" placeholder="O que foi conversado, próximo passo, quem atendeu…"></textarea></div>
+      </div>
+      <div class="v-demo">
+        <span class="o-label">Opções</span>
+        <label class="o-check"><input type="checkbox" checked>Somente com telefone</label>
+        <label class="o-check"><input type="checkbox">Incluir MEI</label>
+        <label class="o-check"><input type="radio" name="r1" checked>Mais novos primeiro</label>
+        <label class="o-check"><input type="radio" name="r1">Maior valor primeiro</label>
+        <hr class="o-divider">
+        <label class="o-switch"><input type="checkbox" checked>Aviso por e-mail de empresas novas</label>
+        <label class="o-switch"><input type="checkbox">Mostrar empresas "Fora"</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. TABELA ================= -->
+  <section class="v-sec" id="s7">
+    <header><span class="v-num">07 · TABELA DENSA</span><h2 class="o-h2">Tabela de autos de infração</h2><p>Cabeçalho fixo ao rolar, números alinhados à direita com algarismos de mesma largura, CNPJ em fonte monoespaçada, ordenação visível. No celular (menos de 720px) cada linha vira um cartão: diminua a janela para ver.</p></header>
+    <div class="o-table-wrap">
+      <div class="o-table-tools">
+        <div class="o-tabs" style="border:0"><button class="o-tab" aria-selected="true">Autos <span class="o-count">3.412</span></button><button class="o-tab" aria-selected="false">Embargos <span class="o-count">288</span></button><button class="o-tab" aria-selected="false">Notificações <span class="o-count">1.106</span></button></div>
+        <div class="o-row"><label class="o-input-ic" style="width:220px"><svg class="o-ic"><use href="#i-search"/></svg><input class="o-input" style="height:32px" placeholder="Filtrar nesta tabela"></label><button class="o-btn o-btn-secondary o-btn-sm"><svg class="o-ic"><use href="#i-columns"/></svg>Colunas</button><button class="o-btn o-btn-secondary o-btn-sm"><svg class="o-ic"><use href="#i-download"/></svg>CSV</button></div>
+      </div>
+      <div class="o-table-scroll" style="max-height:380px">
+        <table class="o-table o-table-stack">
+          <thead><tr><th><button>Nº do auto <span class="o-sort">↕</span></button></th><th aria-sort="descending"><button>Data <span class="o-sort">↓</span></button></th><th>Autuado</th><th>Enquadramento</th><th>Município</th><th class="r"><button>Valor <span class="o-sort">↕</span></button></th><th>Situação</th><th>Prova</th></tr></thead>
+          <tbody>{{LINHAS_AUTOS}}</tbody>
+        </table>
+      </div>
+      <div class="o-table-ft"><span>Soma dos valores das multas na página: <b class="o-num" style="color:var(--o-text)">R$ 671.900</b> <span class="o-faint">(valor de multa, não é dano)</span></span><div class="o-pager"><button>‹</button><button aria-current="page">1</button><button>2</button><span class="o-faint">…</span><button>342</button><button>›</button></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 8. FICHA ================= -->
+  <section class="v-sec" id="s8">
+    <header><span class="v-num">08 · FICHA DA EMPRESA</span><h2 class="o-h2">Ficha (dossiê) com motivo da nota, contatos e histórico</h2><p>Tudo o que se sabe da empresa numa tela: por que ela está com chance Alta (pontos somados), de onde veio cada dado e o que já foi feito.</p></header>
+    <article class="o-dossier">
+      <div class="o-dossier-hd">
+        <span class="o-avatar">EL</span>
+        <div class="o-stack" style="gap:6px">
+          <div class="o-row"><h3 class="o-h3" style="font-size:1.3rem">Exemplo Logística Portuária Ltda</h3><span class="v-fake">fictício</span></div>
+          <div class="o-row o-small o-muted" style="gap:12px"><span class="o-mono">12.345.678/0001-00</span><span>·</span><span>Itaguaí/RJ</span><span>·</span><span>CNAE 5211-7/01 Armazéns gerais</span></div>
+          <div class="o-row"><span class="o-chance o-chance-alta"><i><b></b><b></b><b></b></i>Alta · 86 pts</span><span class="o-badge o-badge-ok o-badge-dot">CNPJ ativo</span><span class="o-badge o-badge-err o-badge-dot">Embargo vigente</span><span class="o-stage o-stage-novo" style="margin-left:4px">Novo</span></div>
+        </div>
+        <div class="o-row"><button class="o-btn o-btn-secondary"><svg class="o-ic"><use href="#i-phone"/></svg>Ligar</button><button class="o-btn o-btn-primary"><svg class="o-ic"><use href="#i-plus"/></svg>Registrar contato</button></div>
+      </div>
+      <div class="o-dossier-tabs o-tabs" style="border-bottom:1px solid var(--o-border)" data-tabs>
+        <button class="o-tab" aria-selected="true" data-tab="t-resumo">Resumo</button>
+        <button class="o-tab" aria-selected="false" data-tab="t-autos">Autos <span class="o-count">4</span></button>
+        <button class="o-tab" aria-selected="false" data-tab="t-hist">Histórico <span class="o-count">5</span></button>
+        <button class="o-tab" aria-selected="false" data-tab="t-fontes">Fontes <span class="o-count">3</span></button>
+      </div>
+      <div class="o-dossier-bd">
+        <div class="o-dossier-main">
+          <div data-pane="t-resumo">
+            <div class="o-section-t"><h4 class="o-h4">Por que Alta</h4><span class="o-xs o-faint">pontos de exemplo · soma 86</span></div>
+            <ul class="o-reason">
+              <li><span class="o-proof o-proof-fato">Fato</span><span>Embargo do IBAMA vigente na área do armazém</span><span class="pts">+30</span></li>
+              <li><span class="o-proof o-proof-fato">Fato</span><span>2 autos nos últimos 12 meses por operar sem licença</span><span class="pts">+25</span></li>
+              <li><span class="o-proof o-proof-fato">Fato</span><span>Notificação do INEA no Diário Eletrônico há 21 dias</span><span class="pts">+15</span></li>
+              <li><span class="o-proof o-proof-indicio">Indício</span><span>Licença de operação não localizada no portal do INEA</span><span class="pts">+16</span></li>
+              <li><span class="o-proof o-proof-hipotese">Hipótese</span><span>Ampliação recente do pátio (imagem de satélite); não conta ponto</span><span class="pts neg">0</span></li>
+            </ul>
+          </div>
+          <div data-pane="t-resumo">
+            <div class="o-section-t"><h4 class="o-h4">Dados cadastrais</h4><span class="o-source-inline"><svg class="o-ic" style="width:12px;height:12px"><use href="#i-link"/></svg>Receita Federal · 01/12/2026</span></div>
+            <dl class="o-dl">
+              <div><dt>Situação</dt><dd>Ativa desde 14/03/2011</dd></div>
+              <div><dt>Porte</dt><dd>Demais (não MEI)</dd></div>
+              <div><dt>Capital social</dt><dd class="o-num">R$ 2.500.000,00</dd></div>
+              <div><dt>Sócio-administrador</dt><dd>Nome Exemplo · CPF •••.456.789-••</dd></div>
+              <div><dt>Endereço</dt><dd>Rua Fictícia, 100 · Itaguaí/RJ</dd></div>
+              <div><dt>Atividade</dt><dd>Armazéns gerais (5211-7/01)</dd></div>
+            </dl>
+          </div>
+          <div data-pane="t-hist" hidden>{{TIMELINE}}</div>
+          <div data-pane="t-autos" hidden><div class="o-empty" style="padding:28px"><p>Aqui entra a tabela densa (seção 07) filtrada pelo CNPJ da empresa.</p></div></div>
+          <div data-pane="t-fontes" hidden><div class="o-stack">{{FONTES}}</div></div>
+        </div>
+        <aside class="o-dossier-side">
+          <div>
+            <div class="o-section-t"><h4 class="o-h4">Contatos</h4><span class="o-badge o-badge-outline">3</span></div>
+            <div class="o-stack" style="gap:8px">
+              <div class="o-contact"><span class="o-ic-wrap"><svg class="o-ic"><use href="#i-phone"/></svg></span><div><div class="o-small" style="font-weight:700">(21) 9 ••••-•012</div><div class="o-xs o-faint">Receita Federal · fictício</div></div><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Copiar"><svg class="o-ic"><use href="#i-copy"/></svg></button></div>
+              <div class="o-contact"><span class="o-ic-wrap"><svg class="o-ic"><use href="#i-mail"/></svg></span><div><div class="o-small" style="font-weight:700">contato@example.com</div><div class="o-xs o-faint">Site da empresa · fictício</div></div><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Copiar"><svg class="o-ic"><use href="#i-copy"/></svg></button></div>
+              <div class="o-contact" style="opacity:.6"><span class="o-ic-wrap" style="background:var(--o-surface-3);color:var(--o-text-3)"><svg class="o-ic"><use href="#i-chat"/></svg></span><div><div class="o-small" style="font-weight:700">WhatsApp bloqueado</div><div class="o-xs o-faint">Só com autorização registrada</div></div><svg class="o-ic" style="color:var(--o-text-3)"><use href="#i-lock"/></svg></div>
+            </div>
+          </div>
+          <div>
+            <div class="o-section-t"><h4 class="o-h4">Próximo passo</h4></div>
+            <div class="o-alert o-alert-warn"><svg class="o-ic"><use href="#i-clock"/></svg><div><strong>Ligar até 05/12</strong><p class="o-small">Prazo de defesa do auto vence em 18 dias.</p></div><span></span></div>
+          </div>
+          <div>
+            <div class="o-section-t"><h4 class="o-h4">Valores (multas)</h4></div>
+            <div class="o-hbar"><span>Auto 1</span><div class="o-hbar-t"><i style="width:100%"></i></div><span class="o-hbar-v">250 mil</span></div>
+            <div class="o-hbar"><span>Auto 2</span><div class="o-hbar-t"><i style="width:56%"></i></div><span class="o-hbar-v">140 mil</span></div>
+            <div class="o-hbar"><span>Auto 3</span><div class="o-hbar-t"><i style="width:9%;background:var(--o-c2)"></i></div><span class="o-hbar-v">22,5 mil</span></div>
+            <p class="o-xs o-faint" style="margin:6px 0 0">Valor de multa aplicada. Não é dano nem valor devido.</p>
+          </div>
+        </aside>
+      </div>
+    </article>
+    <div class="v-grid v-g2">
+      <div class="v-demo"><div class="v-cap"><h3 class="o-h4">Linha do tempo de contatos</h3><code>o-timeline · o-tl-ok | info | warn | next</code></div>{{TIMELINE}}</div>
+      <div class="v-demo"><div class="v-cap"><h3 class="o-h4">Rastro da fonte</h3><code>o-source · o-source-inline</code></div><div class="o-stack">{{FONTES}}</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 9. AVISOS ================= -->
+  <section class="v-sec" id="s9">
+    <header><span class="v-num">09 · AVISOS E MODAIS</span><h2 class="o-h2">Avisos, notificação rápida e confirmação</h2><p>Aviso diz o que aconteceu e o que fazer. Confirmação só para o que não volta atrás.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <div class="o-alert o-alert-info"><svg class="o-ic"><use href="#i-info"/></svg><div><strong>Coleta de hoje concluída</strong><p>214 autos lidos, 12 empresas novas com chance Alta.</p></div><button class="o-btn o-btn-ghost o-btn-sm o-btn-icon" aria-label="Fechar">×</button></div>
+        <div class="o-alert o-alert-ok"><svg class="o-ic"><use href="#i-check"/></svg><div><strong>Contato registrado</strong><p>A empresa passou para a etapa "Contatado".</p></div><span></span></div>
+        <div class="o-alert o-alert-warn"><svg class="o-ic"><use href="#i-alert"/></svg><div><strong>Fonte fora do ar</strong><p>O diário de 3 municípios não respondeu. Usando a fonte alternativa (PNCP).</p></div><span></span></div>
+        <div class="o-alert o-alert-err"><svg class="o-ic"><use href="#i-x"/></svg><div><strong>CNPJ não confere</strong><p>O dígito verificador está errado. Nada foi salvo.</p></div><span></span></div>
+      </div>
+      <div class="v-demo v-demo-alt" style="place-items:center;gap:22px">
+        <div class="o-modal" role="dialog" aria-labelledby="m1">
+          <div class="o-modal-bd"><span class="o-modal-ic"><svg class="o-ic o-ic-lg"><use href="#i-trash"/></svg></span><h3 class="o-h3" id="m1">Excluir anotação?</h3><p class="o-muted" style="margin:0">A anotação de 28/11/2026 será apagada do histórico desta empresa. Isso não pode ser desfeito.</p></div>
+          <div class="o-modal-ft"><button class="o-btn o-btn-ghost">Cancelar</button><button class="o-btn o-btn-danger" style="background:var(--o-err);color:#fff;border-color:var(--o-err)">Excluir</button></div>
+        </div>
+        <div class="o-toast" role="status"><svg class="o-ic o-ic-lg"><use href="#i-check"/></svg><span>3 empresas marcadas como contatadas</span><button id="desfazer">Desfazer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10. ESTADOS ================= -->
+  <section class="v-sec" id="s10">
+    <header><span class="v-num">10 · ESTADOS</span><h2 class="o-h2">Vazio, carregando, erro e sem acesso</h2><p>Toda tela tem estes quatro estados desenhados. Nada de tela branca.</p></header>
+    <div class="v-grid v-g2">
+      <div class="o-empty"><span class="o-empty-ic"><svg class="o-ic"><use href="#i-inbox"/></svg></span><h3 class="o-h3">Nenhuma empresa com esses filtros</h3><p>Tente incluir a chance Média ou ampliar o período para 12 meses.</p><button class="o-btn o-btn-secondary o-btn-sm">Limpar filtros</button></div>
+      <div class="o-card o-card-pad o-stack" aria-busy="true" aria-label="Carregando">
+        <div class="o-row" style="gap:12px"><span class="o-skel" style="width:48px;height:48px;border-radius:12px"></span><div class="o-stack" style="gap:8px;flex:1"><span class="o-skel" style="height:14px;width:60%"></span><span class="o-skel" style="height:10px;width:40%"></span></div></div>
+        <span class="o-skel" style="height:10px"></span><span class="o-skel" style="height:10px;width:92%"></span><span class="o-skel" style="height:10px;width:76%"></span>
+        <div class="o-row"><span class="o-skel" style="height:28px;width:90px;border-radius:999px"></span><span class="o-skel" style="height:28px;width:70px;border-radius:999px"></span></div>
+      </div>
+      <div class="o-empty o-empty-err"><span class="o-empty-ic"><svg class="o-ic"><use href="#i-alert"/></svg></span><h3 class="o-h3">Não foi possível carregar</h3><p>O banco de dados não respondeu em 10 segundos. Seus filtros foram mantidos.</p><button class="o-btn o-btn-primary o-btn-sm"><svg class="o-ic"><use href="#i-refresh"/></svg>Tentar de novo</button></div>
+      <div class="o-empty o-empty-lock"><span class="o-empty-ic"><svg class="o-ic"><use href="#i-lock"/></svg></span><h3 class="o-h3">Área restrita</h3><p>Seu usuário não tem acesso aos contatos. Peça liberação ao administrador.</p><button class="o-btn o-btn-secondary o-btn-sm">Voltar</button></div>
+    </div>
+  </section>
+
+  <!-- ================= 11. CELULAR ================= -->
+  <section class="v-sec" id="s11">
+    <header><span class="v-num">11 · CELULAR</span><h2 class="o-h2">A mesma fila no celular</h2><p>Mesmo HTML, mesmas classes: a tabela vira lista de cartões, os KPIs ficam em duas colunas e a barra de menu encolhe.</p></header>
+    <div class="v-phone"><div class="v-phone-in">
+      <header class="o-appbar" style="padding:0 14px"><a class="o-brand" href="#s11">{{MARCA}}<span class="o-brand-name" style="font-size:.8rem">ORIGEM</span></a><div class="o-right"><button class="o-btn o-btn-icon o-btn-sm" style="background:rgba(255,255,255,.1);color:#fff" aria-label="Buscar"><svg class="o-ic"><use href="#i-search"/></svg></button></div></header>
+      <div style="padding:14px;display:grid;gap:14px">
+        <div><span class="o-eyebrow">Radar</span><h2 class="o-h2" style="font-size:1.35rem">Fila de prospecção</h2></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="o-kpi o-kpi-hero" style="padding:12px"><div class="o-kpi-lbl">No radar</div><div class="o-kpi-val" style="font-size:1.5rem">1.248</div><span class="o-delta o-delta-up" style="justify-self:start">▲ 6,2%</span></div>
+          <div class="o-kpi" style="padding:12px"><div class="o-kpi-lbl">Alta</div><div class="o-kpi-val" style="font-size:1.5rem">87</div><span class="o-delta o-delta-up" style="justify-self:start">▲ 12</span></div>
+        </div>
+        <div class="o-seg" style="overflow-x:auto;max-width:100%"><button aria-pressed="true">Alta <span class="o-count">87</span></button><button aria-pressed="false">Média <span class="o-count">214</span></button><button aria-pressed="false">Todas</button></div>
+        <div class="o-stack" style="gap:10px">{{CARTOES_CEL}}</div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= 12. COMO USAR ================= -->
+  <section class="v-sec" id="s12">
+    <header><span class="v-num">12 · COMO USAR E ALIMENTAR</span><h2 class="o-h2">Como a biblioteca cresce daqui para frente</h2><p>Um arquivo de estilo único no repositório, uma vitrine gerada a partir dele e três regras. Assim cada tela nova sai do mesmo molde.</p></header>
+    <div class="v-grid v-g2">
+      <div class="v-demo">
+        <h3 class="o-h4">1. Ligar numa página</h3>
+<pre class="v-code"><span class="c">&lt;!-- no &lt;head&gt; de qualquer página do site --&gt;</span>
+&lt;link rel=<span class="s">"stylesheet"</span> href=<span class="s">"/assets/origem-ui.css"</span>&gt;
+
+<span class="c">&lt;!-- no &lt;body&gt; --&gt;</span>
+&lt;body class=<span class="s">"o-ui"</span>&gt;
+  &lt;span class=<span class="s">"o-chance o-chance-alta"</span>&gt;
+    &lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;b&gt;&lt;/b&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;Alta
+  &lt;/span&gt;</pre>
+      </div>
+      <div class="v-demo">
+        <h3 class="o-h4">2. Onde fica cada coisa no repositório</h3>
+<pre class="v-code"><span class="k">site/assets/origem-ui.css</span>   <span class="c">tokens + componentes (fonte única)</span>
+<span class="k">docs/biblioteca/vitrine.src.html</span> <span class="c">modelo desta vitrine</span>
+<span class="k">docs/biblioteca/gerar_vitrine.py</span> <span class="c">junta tudo num HTML só</span>
+<span class="k">docs/biblioteca/index.html</span>    <span class="c">vitrine pronta (gerada)</span>
+
+<span class="c"># depois de mudar o CSS:</span>
+python docs/biblioteca/gerar_vitrine.py</pre>
+      </div>
+    </div>
+    <div class="v-grid v-g3">
+      <div class="v-rule"><span class="o-badge o-badge-ok">1</span><div><b>Novo componente nasce na vitrine.</b><p class="o-small o-muted" style="margin:4px 0 0">Primeiro desenha aqui, com dados fictícios. Só depois vai para o painel.</p></div></div>
+      <div class="v-rule"><span class="o-badge o-badge-ok">2</span><div><b>Cor e tamanho só por token.</b><p class="o-small o-muted" style="margin:4px 0 0">Nada de #1F3B2E solto no meio do código: usa var(--o-primary).</p></div></div>
+      <div class="v-rule"><span class="o-badge o-badge-ok">3</span><div><b>Número com fonte.</b><p class="o-small o-muted" style="margin:4px 0 0">Todo KPI e gráfico leva rodapé com fonte, data da coleta e método.</p></div></div>
+    </div>
+    <div class="o-alert o-alert-info"><svg class="o-ic"><use href="#i-info"/></svg><div><strong>Para comparar com outra IA</strong><p>Esta página é um arquivo único: CSS e ícones estão dentro dela. Pode mandar o .html inteiro e pedir "melhore mantendo os nomes de classe o-*". O que voltar melhor entra no origem-ui.css e todas as telas ganham juntas.</p></div><span></span></div>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btns=document.querySelectorAll('[data-theme-set]');
+  function set(t){root.setAttribute('data-theme',t);btns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeSet===t))});try{localStorage.setItem('o-theme',t)}catch(e){}}
+  try{var s=localStorage.getItem('o-theme');if(s)set(s);else if(matchMedia('(prefers-color-scheme: dark)').matches)set('dark')}catch(e){}
+  btns.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.themeSet)})});
+  // abas da ficha
+  document.querySelectorAll('[data-tabs]').forEach(function(bar){
+    var art=bar.closest('article');
+    bar.querySelectorAll('[data-tab]').forEach(function(tab){
+      tab.addEventListener('click',function(){
+        bar.querySelectorAll('[data-tab]').forEach(function(t){t.setAttribute('aria-selected',String(t===tab))});
+        art.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.dataset.pane!==tab.dataset.tab});
+      });
+    });
+  });
+  // seleção na tabela da tela composta
+  var tb=document.querySelector('#s0 tbody'),bulk=document.getElementById('bulk0');
+  function upd(){var n=tb.querySelectorAll('input:checked').length;bulk.style.display=n?'flex':'none';bulk.querySelector('b').textContent=n+(n>1?' selecionadas':' selecionada');tb.querySelectorAll('tr').forEach(function(r){r.setAttribute('aria-selected',String(r.querySelector('input').checked))})}
+  tb.addEventListener('change',upd);
+  document.querySelector('#s0 thead input').addEventListener('change',function(e){tb.querySelectorAll('input').forEach(function(i){i.checked=e.target.checked});upd()});
+  bulk.lastElementChild.addEventListener('click',function(){tb.querySelectorAll('input').forEach(function(i){i.checked=false});document.querySelector('#s0 thead input').checked=false;upd()});
+  // segmentados
+  document.querySelectorAll('.o-seg:not([aria-label="Tema"])').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
+  // menu lateral: marca a seção visível
+  var links=document.querySelectorAll('.v-nav a');
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(a){a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+en.target.id);if(a.getAttribute('href')==='#'+en.target.id)a.setAttribute('aria-current','page')})}})},{rootMargin:'-40% 0px -55% 0px'});document.querySelectorAll('.v-sec').forEach(function(s){io.observe(s)})}
+})();
+</script>
+</body>
+</html>
