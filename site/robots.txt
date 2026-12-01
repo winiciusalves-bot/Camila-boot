@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /area-restrita/
+
+Sitemap: https://origemconsultoriaambiental.netlify.app/sitemap.xml

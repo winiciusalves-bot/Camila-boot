@@ -32,10 +32,10 @@ Quem cria contas, senhas e chaves é você. O Claude nunca digita senha nem chav
 Em **Site configuration > Build & deploy > Link repository**, escolha o repositório. O `netlify.toml` já manda publicar só a pasta `site/`.
 A partir daí, qualquer ajuste no repositório vai para o ar sozinho, e não há mais arrastar pastas, nem risco de subir dados por engano.
 
-Para entrar: **https://ambientalcosta.netlify.app/area-restrita/**
+Para entrar: **https://origemconsultoriaambiental.netlify.app/area-restrita/**
 
 A área restrita tem três abas:
-- **Fila de prospecção**: cartões por prioridade (A e B primeiro), com motivo da nota, prazo estimado, telefone e botão de WhatsApp com mensagem pronta (CREA, sem afirmar irregularidade, com opção SAIR).
+- **Fila de prospecção**: cartões por prioridade (A e B primeiro), com motivo da nota, prazo estimado, telefone, e-mail com mensagem pronta (CREA, sem afirmar irregularidade, com opção SAIR) e botão de WhatsApp, que só abre depois de registrar quem autorizou o contato (regra de 30/11/2026: primeiro contato por ligação ou e-mail).
 - **Empresas**: tabela completa com filtros e registro de contatos.
 - **Registro de documentos**: todos os documentos de todas as fontes, com FATO / INDÍCIO, situação e link da fonte.
 

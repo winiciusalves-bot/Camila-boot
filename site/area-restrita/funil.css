@@ -1,0 +1,90 @@
+/* Aba "Funil" do painel (30/11/2026). Arquivo separado para não mexer no painel.css.
+   Carrega antes do painel.css: por isso as regras começam por #aba-funil (vencem as regras gerais do painel). */
+#aba-funil .fn-tit{font-size:1.15rem;margin:26px 0 10px;color:var(--verde)}
+#aba-funil > .fn-tit:first-of-type{margin-top:6px}
+#aba-funil h3{margin:22px 0 10px;color:var(--verde);font-size:1rem}
+#aba-funil h4{margin:14px 0 8px;font-size:.9rem;color:var(--cinza);text-transform:uppercase;letter-spacing:.04em}
+#aba-funil .fn-intro{margin:4px 0 0}
+
+/* Funil do Radar: barras horizontais */
+#aba-funil .fn-barras{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;box-shadow:var(--sombra);display:grid;gap:10px}
+#aba-funil .fn-barra{display:grid;grid-template-columns:minmax(150px,1.2fr) 3fr minmax(90px,.8fr);gap:12px;align-items:center}
+#aba-funil .fn-b-nome{font-weight:600;font-size:.92rem;line-height:1.25}
+#aba-funil .fn-b-nome small{display:block;font-weight:400;color:var(--cinza);font-size:.76rem}
+#aba-funil .fn-b-trilho{height:14px;background:var(--fundo-2);border-radius:999px;overflow:hidden}
+#aba-funil .fn-b-trilho i{display:block;height:100%;background:var(--verde);border-radius:999px}
+#aba-funil .fn-b-num{font-weight:700;font-size:1.05rem;text-align:right;line-height:1.2}
+#aba-funil .fn-b-num small{display:block;font-weight:400;color:var(--cinza);font-size:.74rem}
+#aba-funil .fn-semana{margin-top:10px;background:var(--alerta,#fff6e5);border-radius:10px;padding:10px 12px;font-size:.9rem}
+#aba-funil .fn-semana.fn-ok{background:var(--verde-claro)}
+#aba-funil .fn-alerta{color:#7f1d1d;font-weight:600}
+
+/* Indicadores */
+#aba-funil .fn-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#aba-funil .fn-kpis-4{grid-template-columns:repeat(4,1fr)}
+#aba-funil .fn-kpis > div{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:12px 14px;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:2px}
+#aba-funil .fn-kpi{font-family:'Montserrat',system-ui,sans-serif;font-weight:600;font-size:1.35rem;color:var(--verde);line-height:1.2;word-break:break-word}
+#aba-funil .fn-kpi-l{font-size:.8rem;font-weight:600;color:var(--grafite,#2e2e2e)}
+#aba-funil .fn-kpis small{color:var(--cinza);font-size:.74rem}
+#aba-funil .fn-acoes{margin:14px 0 4px}
+
+/* Etapas */
+#aba-funil .fn-et{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#eef1ef;color:var(--cinza)}
+#aba-funil .fn-et-novo{background:#f1f5f9;color:#475569}
+#aba-funil .fn-et-contato{background:#dbeafe;color:#1e3a8a}
+#aba-funil .fn-et-diagnostico{background:#ede9fe;color:#4c1d95}
+#aba-funil .fn-et-proposta{background:#fef3c7;color:#7a5200}
+#aba-funil .fn-et-negociacao{background:#ffedd5;color:#7c2d12}
+#aba-funil .fn-et-fechado{background:var(--verde);color:#fff}
+#aba-funil .fn-et-perdido{background:#fde8e6;color:#7f1d1d}
+#aba-funil .fn-card .selos-l{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Próximos passos */
+#aba-funil .fn-passos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#aba-funil .fn-passos li{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:8px 12px;font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#aba-funil .fn-passos li > span{font-weight:700;color:var(--verde);min-width:9.5em}
+#aba-funil .fn-passos li.fn-atraso{border-color:#f3b4ad;background:#fff7f6}
+#aba-funil .fn-passos li.fn-atraso > span{color:#b42318}
+#aba-funil .fn-passos .btn{margin-left:auto}
+
+/* Tabelas pequenas */
+#aba-funil .fn-tab{min-width:0}
+#aba-funil .fn-duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* Formulário */
+#aba-funil .fn-form{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:16px;box-shadow:var(--sombra);margin:10px 0 6px}
+#aba-funil .fn-form h3{margin-top:0 !important}
+#aba-funil .fn-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px}
+#aba-funil .fn-larga{grid-column:1/-1}
+#aba-funil .fn-form .campo input,#aba-funil .fn-form .campo select,#aba-funil .fn-form .campo textarea{width:100%}
+#aba-funil .fn-form-bts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+#aba-funil .fn-form .erro{color:var(--erro,#b42318);font-weight:600}
+#aba-funil .fn-filtros{grid-template-columns:1fr 1fr 2fr}
+.fn-ficha{margin-top:10px}
+
+@media (max-width:980px){
+  #aba-funil .fn-kpis{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:720px){
+  #aba-funil .fn-barra{grid-template-columns:1fr auto;gap:4px 10px}
+  #aba-funil .fn-b-trilho{grid-column:1/-1;grid-row:2}
+  #aba-funil .fn-kpis,#aba-funil .fn-kpis-4{grid-template-columns:1fr 1fr}
+  #aba-funil .fn-duas{grid-template-columns:1fr}
+  #aba-funil .fn-grade{grid-template-columns:1fr}
+  #aba-funil .fn-filtros{grid-template-columns:1fr 1fr}
+  #aba-funil .fn-passos li > span{min-width:0}
+  #aba-funil .fn-passos .btn{margin-left:0}
+  #aba-funil .fn-form-bts .btn{flex:1;justify-content:center}
+}
+
+/* Celular: a aba Funil vai para a segunda linha (com Base completa e Documentos), para as 3 abas principais continuarem cabendo */
+@media (max-width:720px){
+  .abas .aba[data-aba="funil"]{order:1;flex:0 0 auto;font-size:.8rem;padding:6px 10px;text-align:left}
+}
+
+/* Autorização antes do WhatsApp (painel.js, pedirAutWa), 30/11/2026 */
+.wa-aut{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:#fff;border:1px solid var(--linha,#e2dccf);border-left:4px solid var(--terra,#9b7b5a);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px 18px;z-index:60}
+.wa-aut[hidden]{display:none}
+.wa-aut p{margin:0 0 10px;font-size:.92rem;line-height:1.45}
+.wa-aut .campo{margin:0 0 10px}
+.wa-aut-bts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

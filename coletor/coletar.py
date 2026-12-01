@@ -508,7 +508,8 @@ SITE_PAGINAS = ['', 'contato', 'fale-conosco', 'contatos', 'contact', 'sobre', '
 RX_MAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
 RX_TEL = re.compile(r'(?<!\d)\(?(?:\+?55\s?)?\(?([1-9]{2})\)?[\s.-]?(9?\d{4})[\s.-]?(\d{4})(?!\d)')
 RX_WA = re.compile(r'(?:wa\.me/|api\.whatsapp\.com/send/?\?phone=|whatsapp\.com/send\?phone=)\+?(\d{10,13})', re.I)
-RX_REDE = re.compile(r'https?://(?:www\.)?(instagram\.com|facebook\.com|linkedin\.com/company|linkedin\.com/in|youtube\.com|tiktok\.com)/[A-Za-z0-9_.\-/]+', re.I)
+# Só redes da empresa. Perfil pessoal do LinkedIn (linkedin.com/in) é dado pessoal e não entra (LGPD, art. 6º, III; revisão de 30/11/2026).
+RX_REDE = re.compile(r'https?://(?:www\.)?(instagram\.com|facebook\.com|linkedin\.com/company|youtube\.com|tiktok\.com)/[A-Za-z0-9_.\-/]+', re.I)
 
 
 def rdap_titular(dominio):
@@ -845,6 +846,9 @@ def main():
             except Exception as e: log(f'e-mail: etapa interrompida ({e}); os dados da coleta já estão gravados')
             try: buscar_sites(sb, hoje)
             except Exception as e: log(f'site: etapa interrompida ({e})')
+        if sb:   # contagem do site (supabase/11): apaga eventos com mais de 400 dias, como promete a política de privacidade
+            try: sb.req('DELETE', f'/site_eventos?criado_em=lt.{(hoje - dt.timedelta(days=400)).isoformat()}', extra={'Prefer': 'return=minimal'})
+            except Exception as e: log(f'limpeza da contagem do site: {str(e)[:160]}')
         log(f'FIM: {len(autos)} autos ({len(novos)} novos), {len(empresas)} empresas gravadas/atualizadas', 100)
         print('\a', end='')
     except Exception as e:

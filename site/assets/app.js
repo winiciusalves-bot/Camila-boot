@@ -16,12 +16,21 @@
     tel.textContent = '(' + n.slice(0, 2) + ') ' + n.slice(2, 7) + '-' + n.slice(7) + (C.whatsappProvisorio ? ' (número provisório)' : '');
   }
 
+  // Rodapé: mostra só o que estiver preenchido no config.js (nunca "a informar").
   var cr = document.getElementById('crea-rodape');
-  if (cr) cr.textContent = 'CREA-RJ nº ' + (C.creaRegistro || '(a informar)') + ' · Responsável técnica: ' + (C.responsavelTecnico || '(a informar)');
+  if (cr) {
+    var creaEmp = C.creaEmpresa || C.creaRegistro, partes = [];
+    if (C.cnpj) partes.push('CNPJ ' + C.cnpj);
+    if (creaEmp) partes.push('Registro no CREA-RJ nº ' + creaEmp);
+    if (C.responsavelTecnico) partes.push('Responsável técnica: ' + C.responsavelTecnico + (C.creaResponsavel ? ', CREA-RJ nº ' + C.creaResponsavel : ''));
+    cr.textContent = partes.join(' · ');
+    cr.hidden = !partes.length;
+  }
 
   // Painel agregado: ao vivo do banco (só totais, função resumo_publico) ou, sem banco, do arquivo publico.js
+  var temPainel = !!document.getElementById('kpi-autos');   // só a página inicial tem o painel
   function painel(P) {
-    if (!P || !P.autos || !P.tipos || !P.tipos.length) return;
+    if (!temPainel || !P || !P.autos || !P.tipos || !P.tipos.length) return;
     document.getElementById('kpi-autos').textContent = num(P.autos);
     document.getElementById('kpi-cnpjs').textContent = num(P.cnpjs);
     document.getElementById('kpi-cancel').textContent = num(P.cancelados);
@@ -36,7 +45,7 @@
     document.getElementById('barras-tipo').innerHTML = h;
   }
   painel(P);
-  if (C.supabaseUrl && C.supabaseAnonKey && window.fetch) {
+  if (temPainel && C.supabaseUrl && C.supabaseAnonKey && window.fetch) {
     fetch(C.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/resumo_publico', {
       method: 'POST', headers: Object.assign({ apikey: C.supabaseAnonKey, 'Content-Type': 'application/json' }, /^eyJ/.test(C.supabaseAnonKey) ? { Authorization: 'Bearer ' + C.supabaseAnonKey } : {}), body: '{}'
     }).then(function (r) { return r.ok ? r.json() : null; }).then(painel).catch(function () {});

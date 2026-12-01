@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="funil.css?v=20261130">
 <link rel="stylesheet" href="../assets/style.css?v=20261108">
 <link rel="stylesheet" href="painel.css?v=20261113">
 </head>
@@ -61,6 +62,7 @@
       <button type="button" role="tab" class="aba aba-pri" data-aba="conferencia" aria-selected="true"><span aria-hidden="true">⇆</span> Conferência <span class="aba-n" id="n-conf"></span></button>
       <button type="button" role="tab" class="aba aba-pri" data-aba="aprovados" aria-selected="false"><span aria-hidden="true">✓</span> Aprovados <span class="aba-n" id="n-apr"></span></button>
       <button type="button" role="tab" class="aba aba-pri" data-aba="reprovados" aria-selected="false"><span aria-hidden="true">✕</span> Reprovados <span class="aba-n" id="n-rep"></span></button>
+      <button type="button" role="tab" class="aba aba-pri" data-aba="funil" aria-selected="false"><span aria-hidden="true">◔</span> Funil de vendas</button>
       <span class="aba-sep" aria-hidden="true"></span>
       <button type="button" role="tab" class="aba aba-sec" data-aba="empresas" aria-selected="false">Base completa</button>
       <button type="button" role="tab" class="aba aba-sec" data-aba="registro" aria-selected="false">Documentos</button>
@@ -156,6 +158,16 @@
       </div>
       <p class="nota" id="r-mais"></p>
     </section>
+
+    <section id="aba-funil" class="painel-aba" hidden>
+      <p class="nota fn-intro">Do primeiro contato ao contrato: quantas empresas avançam em cada etapa, de onde vêm os clientes, quanto foi proposto e fechado e por que se perde. <span id="fn-info" aria-live="polite"></span></p>
+      <h2 class="fn-tit">Radar: das empresas autuadas ao contrato</h2>
+      <div id="fn-radar"></div>
+      <h2 class="fn-tit">Oportunidades de todos os canais</h2>
+      <div id="fn-op"></div>
+      <h2 class="fn-tit">Site: visitas e cliques (sem identificar o visitante)</h2>
+      <div id="fn-site"></div>
+    </section>
   </section>
 </main>
 
@@ -166,6 +178,7 @@
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="funil.js?v=20261130"></script>
 <script src="../assets/config.js?v=20261108"></script>
 <script>
   // Prévia local: só carrega se o arquivo existir no computador (nunca publique a pasta NAO-PUBLICAR).
